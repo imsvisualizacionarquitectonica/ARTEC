@@ -1,0 +1,4 @@
+/* Enlace de vuelta a la portada ARTEC, común a los proyectos */
+.artec-volver { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; margin-right: 4px; font: 500 .78rem/1 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: .14em; text-decoration: none; color: #252522; border: 1px solid rgba(37,37,34,.22); border-radius: 2px; background: rgba(250,249,246,.9); white-space: nowrap; }
+.artec-volver:hover, .artec-volver:focus-visible { background: #252522; color: #fff; border-color: #252522; }
+.artec-grupo { display: inline-flex; align-items: center; gap: 12px; min-width: 0; }
