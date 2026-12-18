@@ -219,9 +219,7 @@
                 <p id="model-name" class="text-[8.5px] uppercase tracking-[0.24em] text-[#78716C] mt-1 truncate max-w-[140px] sm:max-w-[190px]">Sin modelo · Cargar archivo</p>
             </div>
             <div class="h-6 w-px bg-[#E2DDD5] hidden sm:block"></div>
-            <label for="file-input" class="cursor-pointer btn-bronze rounded-sm px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] font-medium hidden sm:inline-block">
-                Cargar .GLB / .GLTF
-            </label>
+            
             <input id="file-input" type="file" accept=".glb,.gltf,.obj" class="hidden">
         </div>
     </header>
@@ -248,6 +246,7 @@
         </button>
     </div>
 
+    <button id="upload-model" type="button" class="btn-bronze fixed bottom-4 right-4 z-40 rounded-sm px-4 py-3 text-[11px] uppercase tracking-[0.12em] font-medium shadow-md" style="max-width:calc(100% - 32px)">↑ Subir modelo 3D</button>
     <!-- Panel Lateral Editorial Desplegable -->
     <aside id="sidebar" class="fixed bottom-4 sm:bottom-auto sm:top-20 left-4 z-30 w-[calc(100vw-32px)] sm:w-[278px] max-h-[58vh] sm:max-h-[calc(100vh-100px)] arch-panel rounded-sm flex flex-col overflow-hidden pointer-events-auto">
         
@@ -288,9 +287,7 @@
                         <button id="btn-autorotate" class="arch-btn py-1.5 rounded-sm">Auto-Rotar</button>
                     </div>
                     <button data-cam="reset" class="w-full arch-btn py-1.5 rounded-sm text-[#78716C]">Restablecer Cámara</button>
-                    <label for="file-input" class="sm:hidden cursor-pointer block w-full text-center btn-bronze rounded-sm py-2 text-[9px] uppercase tracking-[0.16em] font-medium mt-2">
-                        Cargar .GLB / .GLTF / .OBJ
-                    </label>
+                    
                 </div>
             </div>
 
@@ -373,7 +370,7 @@
     </aside>
 
     <!-- Tarjeta editorial de Estancia Seleccionada -->
-    <div id="room-info-card" class="hidden fixed bottom-4 right-4 z-30 w-72 arch-panel rounded-sm p-5 pointer-events-auto">
+    <div id="room-info-card" class="hidden fixed bottom-20 right-4 z-30 w-72 arch-panel rounded-sm p-5 pointer-events-auto">
         <div class="flex items-start justify-between mb-2">
             <div>
                 <span id="ri-floor" class="text-[8.5px] uppercase tracking-[0.28em] font-medium text-[#A68A64]">Planta Baja</span>
@@ -1025,6 +1022,7 @@
                 houseLevels = { PB: null, PA: null, Cubierta: null };
                 scene.add(obj);
                 document.getElementById('model-name').textContent = file.name;
+                document.getElementById('upload-model').textContent = '↑ Cambiar modelo 3D';
                 animateCameraTo(defaultCamPos, defaultTarget);
                 URL.revokeObjectURL(url);
                 showToast('Modelo cargado con éxito');
@@ -1097,6 +1095,7 @@
             renderer.render(scene, camera);
         }
 
+        document.getElementById('upload-model').addEventListener('click', () => document.getElementById('file-input').click());
         window.onload = initApp;
     </script>
 </body>
