@@ -216,7 +216,7 @@
         <div class="arch-panel rounded-sm px-4 py-2 pointer-events-auto flex items-center gap-4">
             <div>
                 <h1 class="font-editorial text-[20px] font-medium tracking-wide leading-none">Norix Villa</h1>
-                <p id="model-name" class="text-[8.5px] uppercase tracking-[0.24em] text-[#78716C] mt-1 truncate max-w-[140px] sm:max-w-[190px]">Sin modelo · Cargar archivo</p>
+                <p id="model-name" class="text-[8.5px] uppercase tracking-[0.24em] text-[#78716C] mt-1 truncate max-w-[140px] sm:max-w-[190px]">NORIX · Cargando modelo</p>
             </div>
             <div class="h-6 w-px bg-[#E2DDD5] hidden sm:block"></div>
             
@@ -246,7 +246,7 @@
         </button>
     </div>
 
-    <button id="upload-model" type="button" class="btn-bronze fixed bottom-4 right-4 z-40 rounded-sm px-4 py-3 text-[11px] uppercase tracking-[0.12em] font-medium shadow-md" style="max-width:calc(100% - 32px)">↑ Subir modelo 3D</button>
+    <button id="upload-model" type="button" class="btn-bronze fixed bottom-4 right-4 z-40 rounded-sm px-4 py-3 text-[11px] uppercase tracking-[0.12em] font-medium shadow-md" style="max-width:calc(100% - 32px)">Reintentar carga</button>
     <!-- Panel Lateral Editorial Desplegable -->
     <aside id="sidebar" class="fixed bottom-4 sm:bottom-auto sm:top-20 left-4 z-30 w-[calc(100vw-32px)] sm:w-[278px] max-h-[58vh] sm:max-h-[calc(100vh-100px)] arch-panel rounded-sm flex flex-col overflow-hidden pointer-events-auto">
         
@@ -529,7 +529,7 @@
 
             renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
             renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 768 ? 1 : 1.5));
             renderer.shadowMap.enabled = true;
             renderer.shadowMap.type = THREE.PCFSoftShadowMap;
             renderer.localClippingEnabled = true;
@@ -571,7 +571,7 @@
             // Sin geometría de demostración: espera un archivo local.
             // Hotspots pendientes de datos reales.
             setupUIEvents();
-            setupDragAndDrop();
+            /* carga automática exclusiva */
             window.addEventListener('resize', onWindowResize);
 
             setLoadProgress(100, 'Listo');
@@ -582,6 +582,7 @@
             }, 220);
 
             animate();
+            loadPublishedModel();
         }
 
         function setupLights() {
@@ -624,19 +625,19 @@
 
             if (isNight) {
                 scene.background.setHex(0x171614);
-                scene.fog.color.setHex(0x171614);
+                scene.fog?.color.setHex(0x171614);
                 sunLight.color.setHex(0x8faed4);
                 sunLight.intensity = 0.45;
                 interiorLight.intensity = 3.6;
             } else if (isSunset) {
                 scene.background.setHex(0xEBDDD0);
-                scene.fog.color.setHex(0xEBDDD0);
+                scene.fog?.color.setHex(0xEBDDD0);
                 sunLight.color.setHex(0xffa95c);
                 sunLight.intensity = 1.5;
                 interiorLight.intensity = 1.8;
             } else {
                 scene.background.setHex(0xF6F4F0);
-                scene.fog.color.setHex(0xF6F4F0);
+                scene.fog?.color.setHex(0xF6F4F0);
                 sunLight.color.setHex(0xfffaf2);
                 sunLight.intensity = 1.45;
                 interiorLight.intensity = 0.0;
@@ -1025,7 +1026,7 @@
             const ext = file.name.split('.').pop().toLowerCase();
             if (!['glb', 'gltf', 'obj'].includes(ext)) return showToast('Usa archivos .glb, .gltf o .obj');
             if (file.size > 256 * 1024 * 1024) return showToast('El archivo supera el límite local de 256 MiB');
-            const url = URL.createObjectURL(file);
+            const url = file.url || URL.createObjectURL(file);
             showToast(`Cargando ${file.name}...`);
 
             const onDone = (obj) => {
@@ -1061,9 +1062,9 @@
                 houseLevels = { PB: null, PA: null, Cubierta: null };
                 scene.add(obj);
                 document.getElementById('model-name').textContent = file.name;
-                document.getElementById('upload-model').textContent = '↑ Cambiar modelo 3D';
+                document.getElementById('upload-model').hidden = true;
                 setCameraPreset('persp-ext');
-                URL.revokeObjectURL(url);
+                if (!file.url) URL.revokeObjectURL(url);
                 showToast('Modelo cargado con éxito');
                 applyCoordinatedPlan();
             };
@@ -1072,9 +1073,9 @@
                 objLoader.load(url, (obj) => {
                     obj.traverse(c => { if (c.isMesh) c.material = new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.85 }); });
                     onDone(obj);
-                }, undefined, () => { URL.revokeObjectURL(url); showToast('Error al cargar el archivo OBJ'); });
+                }, undefined, () => { if (!file.url) URL.revokeObjectURL(url); showToast('Error al cargar el archivo OBJ'); });
             } else {
-                gltfLoader.load(url, (gltf) => onDone(gltf.scene), undefined, () => { URL.revokeObjectURL(url); showToast('Error al cargar el archivo GLTF/GLB'); });
+                gltfLoader.load(url, (gltf) => onDone(gltf.scene), (e) => { if(e.total) document.getElementById('model-name').textContent = 'Cargando '+Math.round(e.loaded/e.total*100)+'%'; }, (error) => { console.error(error); if (!file.url) URL.revokeObjectURL(url); document.getElementById('model-name').textContent='Error de carga'; document.getElementById('upload-model').hidden=false; showToast('Error al cargar el modelo. Reintentar.'); });
             }
         }
 
@@ -1137,8 +1138,9 @@
             renderer.render(scene, camera);
         }
 
-        document.getElementById('upload-model').addEventListener('click', () => document.getElementById('file-input').click());
-        window.onload = initApp;
+        function loadPublishedModel() { document.getElementById('upload-model').hidden=true; loadModelFile({name:'Casa40-web-25MB.glb',size:23895248,url:'./Casa40-web-25MB.glb'}); }
+        document.getElementById('upload-model').addEventListener('click', loadPublishedModel);
+        window.onload = () => initApp().catch(error => { console.error(error); setLoadProgress(0, 'Error al iniciar el visor. Recarga la página.'); });
     </script>
 </body>
 </html>
