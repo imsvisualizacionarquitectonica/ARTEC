@@ -5,7 +5,6 @@ Web estática que reúne en un solo sitio las webs de los proyectos:
 | Página | Carpeta | Repositorio de origen |
 |---|---|---|
 | Portada ARTEC | `/` | — |
-| Vivienda en Peñalagos | `/penalagos/` | PENALAGOS |
 | Vivienda en Vallines | `/vivienda-vallines/` | Vivienda-Vallines |
 | Benavente 32 | `/norix-villas/` | NORIX-VILLAS |
 
