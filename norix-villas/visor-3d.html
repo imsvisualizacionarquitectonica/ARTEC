@@ -748,9 +748,43 @@
 
         const clayMaterial = new THREE.MeshStandardMaterial({color:0xe9e5dd,roughness:0.88,metalness:0,side:THREE.DoubleSide});
         let activeRenderStyle = 'realistic';
+        let aoComposer = null, aoRenderPass = null, aoPass = null, aoPending = false, aoFailed = false;
+        async function prepareClayAO() {
+            if (aoComposer || aoPending || aoFailed) return;
+            aoPending = true;
+            try {
+                const [{EffectComposer},{RenderPass},{SSAOPass},{OutputPass}] = await Promise.all([
+                    import('three/addons/postprocessing/EffectComposer.js'),
+                    import('three/addons/postprocessing/RenderPass.js'),
+                    import('three/addons/postprocessing/SSAOPass.js'),
+                    import('three/addons/postprocessing/OutputPass.js')
+                ]);
+                const ratio = window.innerWidth < 768 ? 0.75 : 1;
+                aoComposer = new EffectComposer(renderer);
+                aoComposer.setPixelRatio(ratio);
+                aoComposer.setSize(window.innerWidth,window.innerHeight);
+                aoRenderPass = new RenderPass(scene,camera);
+                aoPass = new SSAOPass(scene,camera,Math.round(window.innerWidth*ratio),Math.round(window.innerHeight*ratio),16);
+                aoPass.kernelRadius = 12;
+                aoPass.minDistance = 0.003;
+                aoPass.maxDistance = 0.15;
+                aoComposer.addPass(aoRenderPass);
+                aoComposer.addPass(aoPass);
+                aoComposer.addPass(new OutputPass());
+            } catch(error) { aoFailed=true; aoComposer=null; console.warn('Clay AO unavailable',error); }
+            finally { aoPending=false; }
+        }
+        function renderViewport() {
+            if(activeRenderStyle==='clay' && aoComposer && !aoFailed) {
+                try { aoRenderPass.camera=camera; aoPass.camera=camera; aoComposer.render(); return; }
+                catch(error) { aoFailed=true; console.warn('Clay AO fallback',error); renderer.setRenderTarget(null); }
+            }
+            renderer.render(scene,camera);
+        }
         function applyRenderStyle(style) {
             if (!['realistic','clay'].includes(style)) return;
             activeRenderStyle = style;
+            if(style==='clay') prepareClayAO();
             document.querySelectorAll('.style-btn').forEach(b => b.classList.toggle('active', b.dataset.style === style));
             if (!currentModel) return;
             currentModel.traverse(child => {
@@ -1074,6 +1108,7 @@
             orthoCamera.right = frustum * aspect / 2;
             orthoCamera.updateProjectionMatrix();
             renderer.setSize(w, h);
+            if(aoComposer) aoComposer.setSize(w,h);
         }
 
         function projectToScreen(vec3) {
@@ -1121,7 +1156,7 @@
                 m.el.style.top = p.y + 'px';
             });
 
-            renderer.render(scene, camera);
+            renderViewport();
         }
 
         function loadPublishedModel() { document.getElementById('upload-model').hidden=true; loadModelFile({name:'Casa40-web.glb',size:23895248,url:'./Casa40-web.glb'}); }
