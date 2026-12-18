@@ -516,7 +516,7 @@
             const container = document.getElementById('canvas-container');
             scene = new THREE.Scene();
             scene.background = new THREE.Color(0xF6F4F0);
-            scene.fog = new THREE.Fog(0xF6F4F0, 50, 130);
+            scene.fog = null;
 
             const aspect = window.innerWidth / window.innerHeight;
             perspCamera = new THREE.PerspectiveCamera(40, aspect, 0.1, 250);
@@ -533,7 +533,7 @@
             renderer.shadowMap.enabled = true;
             renderer.shadowMap.type = THREE.PCFSoftShadowMap;
             renderer.localClippingEnabled = true;
-            renderer.clippingPlanes = [clipPlaneY, clipPlaneX];
+            renderer.clippingPlanes = [];
             renderer.outputColorSpace = THREE.SRGBColorSpace;
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
             renderer.toneMappingExposure = 1.04;
@@ -554,7 +554,7 @@
             controls = new OrbitControls(camera, renderer.domElement);
             controls.enableDamping = true;
             controls.dampingFactor = 0.06;
-            controls.maxPolarAngle = Math.PI / 2 - 0.015;
+            controls.maxPolarAngle = Math.PI - 0.015;
             controls.minDistance = 1.5;
             controls.maxDistance = 90;
             controls.target.copy(defaultTarget);
@@ -856,7 +856,7 @@
             document.getElementById('btn-fps-mode').classList.toggle('active', isFPS);
             controls.enabled = !isFPS;
             if (isFPS) {
-                camera.position.set(-4.5, 1.75, 4.5);
+                const direction=camera.getWorldDirection(new THREE.Vector3()); fpsYaw=Math.atan2(-direction.x,-direction.z); fpsPitch=Math.asin(THREE.MathUtils.clamp(direction.y,-1,1)); if(isOrtho){perspCamera.position.copy(camera.position); camera=perspCamera; controls.object=camera; isOrtho=false; document.getElementById('btn-toggle-proj').textContent='Perspectiva';}
                 showToast('Recorrido FPS activo (WASD + Arrastrar)');
             } else {
                 showToast('Modo órbita restaurado');
@@ -869,6 +869,7 @@
             return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} h`;
         }
 
+        function updateClipping(){renderer.clippingPlanes=[['y',clipPlaneY],['x',clipPlaneX]].filter(([axis,plane])=>{const el=document.getElementById('slider-clip-'+axis);const enabled=Number(el.value)<Number(el.max);document.getElementById('val-clip-'+axis).textContent=enabled?Number(el.value).toFixed(1)+' m':'Off';return enabled;}).map(pair=>pair[1]);}
         function setupUIEvents() {
             document.getElementById('btn-toggle-sidebar').addEventListener('click', () => {
                 document.getElementById('sidebar').classList.toggle('sidebar-collapsed');
@@ -921,13 +922,13 @@
             document.getElementById('slider-clip-y').addEventListener('input', (e) => {
                 const v = parseFloat(e.target.value);
                 clipPlaneY.constant = v;
-                document.getElementById('val-clip-y').textContent = v >= 11.9 ? 'Off' : v.toFixed(1) + ' m';
+                updateClipping();
             });
 
             document.getElementById('slider-clip-x').addEventListener('input', (e) => {
                 const v = parseFloat(e.target.value);
                 clipPlaneX.constant = v;
-                document.getElementById('val-clip-x').textContent = v >= 11.9 ? 'Off' : v.toFixed(1) + ' m';
+                updateClipping();
             });
 
             document.querySelectorAll('.light-btn').forEach(b => {
@@ -957,7 +958,7 @@
 
             document.getElementById('btn-fps-mode').addEventListener('click', () => toggleFPS());
             window.addEventListener('keydown', (e) => { fpsKeys[e.code] = true; });
-            window.addEventListener('keyup', (e) => { fpsKeys[e.code] = false; });
+            window.addEventListener('keyup', (e) => { fpsKeys[e.code] = false; }); window.addEventListener('blur',()=>Object.keys(fpsKeys).forEach(k=>fpsKeys[k]=false));
 
             document.getElementById('btn-open-plan').addEventListener('click', () => document.getElementById('modal-plan').classList.remove('hidden'));
             document.getElementById('ri-plan').addEventListener('click', () => document.getElementById('modal-plan').classList.remove('hidden'));
@@ -1023,11 +1024,12 @@
         function loadModelFile(file) {
             const ext = file.name.split('.').pop().toLowerCase();
             if (!['glb', 'gltf', 'obj'].includes(ext)) return showToast('Usa archivos .glb, .gltf o .obj');
+            if (file.size > 256 * 1024 * 1024) return showToast('El archivo supera el límite local de 256 MiB');
             const url = URL.createObjectURL(file);
             showToast(`Cargando ${file.name}...`);
 
             const onDone = (obj) => {
-                if (currentModel) scene.remove(currentModel);
+                if (currentModel) { clearMeasurements(); scene.remove(currentModel); const resources = new Set(); currentModel.traverse(o => { if(o.geometry) resources.add(o.geometry); for(const m of [].concat(o.material || [],originalMaterials.get(o.uuid)||[])) { resources.add(m); for(const value of Object.values(m)) if(value?.isTexture) resources.add(value); }}); resources.forEach(r=>r.dispose?.()); }
                 originalMaterials.clear();
                 edgeLines = [];
 
@@ -1052,6 +1054,10 @@
                 });
 
                 currentModel = obj;
+                scene.updateMatrixWorld(true);
+                const bounds = new THREE.Box3().setFromObject(obj);
+                for (const [axis,id,plane] of [['y','slider-clip-y',clipPlaneY],['x','slider-clip-x',clipPlaneX]]) { const slider=document.getElementById(id); slider.min=Math.floor(bounds.min[axis]); slider.max=Math.ceil(bounds.max[axis])+1; slider.value=slider.max; plane.constant=Number(slider.max); document.getElementById('val-clip-'+axis).textContent='Off'; } renderer.clippingPlanes=[];
+                document.getElementById('toggle-roof').disabled=true; document.getElementById('slider-explode').disabled=true;
                 houseLevels = { PB: null, PA: null, Cubierta: null };
                 scene.add(obj);
                 document.getElementById('model-name').textContent = file.name;
@@ -1066,9 +1072,9 @@
                 objLoader.load(url, (obj) => {
                     obj.traverse(c => { if (c.isMesh) c.material = new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.85 }); });
                     onDone(obj);
-                }, undefined, () => showToast('Error al cargar el archivo OBJ'));
+                }, undefined, () => { URL.revokeObjectURL(url); showToast('Error al cargar el archivo OBJ'); });
             } else {
-                gltfLoader.load(url, (gltf) => onDone(gltf.scene), undefined, () => showToast('Error al cargar el archivo GLTF/GLB'));
+                gltfLoader.load(url, (gltf) => onDone(gltf.scene), undefined, () => { URL.revokeObjectURL(url); showToast('Error al cargar el archivo GLTF/GLB'); });
             }
         }
 
@@ -1088,11 +1094,12 @@
             return { x: (v.x * 0.5 + 0.5) * window.innerWidth, y: (-v.y * 0.5 + 0.5) * window.innerHeight, visible: v.z < 1 };
         }
 
+        const clock = new THREE.Clock();
         function animate() {
             requestAnimationFrame(animate);
 
             if (isFPS) {
-                const speed = 0.12;
+                const speed = 2.0 * Math.min(clock.getDelta(), 0.05);
                 const dir = new THREE.Vector3(-Math.sin(fpsYaw), 0, -Math.cos(fpsYaw));
                 const right = new THREE.Vector3(Math.cos(fpsYaw), 0, -Math.sin(fpsYaw));
                 if (fpsKeys['KeyW'] || fpsKeys['ArrowUp']) camera.position.addScaledVector(dir, speed);
@@ -1101,6 +1108,7 @@
                 if (fpsKeys['KeyD'] || fpsKeys['ArrowRight']) camera.position.addScaledVector(right, speed);
                 camera.lookAt(camera.position.clone().add(new THREE.Vector3(-Math.sin(fpsYaw) * Math.cos(fpsPitch), Math.sin(fpsPitch), -Math.cos(fpsYaw) * Math.cos(fpsPitch))));
             } else {
+                clock.getDelta();
                 if (isCameraAnimating) {
                     camera.position.lerp(targetCamPos, 0.08);
                     controls.target.lerp(targetLookAt, 0.08);
