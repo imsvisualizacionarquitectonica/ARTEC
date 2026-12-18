@@ -1138,7 +1138,7 @@
             renderer.render(scene, camera);
         }
 
-        function loadPublishedModel() { document.getElementById('upload-model').hidden=true; loadModelFile({name:'Casa40-web-25MB.glb',size:23895248,url:'./Casa40-web-25MB.glb'}); }
+        function loadPublishedModel() { document.getElementById('upload-model').hidden=true; loadModelFile({name:'Casa40-web.glb',size:23895248,url:'./Casa40-web.glb'}); }
         document.getElementById('upload-model').addEventListener('click', loadPublishedModel);
         window.onload = () => initApp().catch(error => { console.error(error); setLoadProgress(0, 'Error al iniciar el visor. Recarga la página.'); });
     </script>
