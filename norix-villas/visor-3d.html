@@ -818,6 +818,28 @@
             }
         }
 
+        // Coordinación de vistas con la documentación gráfica NORIX.
+        let coordinatedPlan = null;
+        function applyCoordinatedPlan() {
+            if (!currentModel || !coordinatedPlan || !camera || !controls) return;
+            const box = new THREE.Box3().setFromObject(currentModel);
+            const c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+            const d = Math.max(size.x,size.y,size.z,1)*2.2;
+            if (/^(implantacion|planta-|acabados-)/.test(coordinatedPlan)) {
+                if (isFPS) toggleFPS(false);
+                animateCameraTo(new THREE.Vector3(c.x,c.y+d,c.z+0.01),c);
+            } else if (coordinatedPlan === 'secciones') {
+                if (isFPS) toggleFPS(false);
+                animateCameraTo(new THREE.Vector3(c.x+d,c.y+d*.55,c.z+d),c);
+            }
+        }
+        window.addEventListener('message', e => {
+            if (e.origin !== location.origin || e.source !== window.parent || e.data?.type !== 'norix:plan-selected') return;
+            if (!['implantacion','planta-baja','planta-alta','planta-cubiertas','alzados-sur-oeste','alzados-norte-este','secciones','acabados-planta-baja','acabados-planta-alta'].includes(e.data.plan)) return;
+            coordinatedPlan = e.data.plan;
+            applyCoordinatedPlan();
+        });
+
         function toggleFPS(forceState) {
             isFPS = typeof forceState === 'boolean' ? forceState : !isFPS;
             document.getElementById('btn-fps-mode').classList.toggle('active', isFPS);
@@ -1026,6 +1048,7 @@
                 animateCameraTo(defaultCamPos, defaultTarget);
                 URL.revokeObjectURL(url);
                 showToast('Modelo cargado con éxito');
+                applyCoordinatedPlan();
             };
 
             if (ext === 'obj') {
