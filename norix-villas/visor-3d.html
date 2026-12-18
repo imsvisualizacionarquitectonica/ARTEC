@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Norix Villa — Visor 3D Arquitectónico</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tipografías Editoriales: Cormorant Garamond (Serif) & Inter (Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Importmap para Three.js r160 -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <style>
+        /* Paleta Editorial de Lujo Silencioso Mediterráneo */
+        :root {
+            --bg-linen: #F6F4F0;
+            --panel-bg: rgba(250, 248, 245, 0.78);
+            --border-stone: #E2DDD5;
+            --text-charcoal: #2A2724;
+            --text-muted: #78716C;
+            --accent-bronze: #A68A64;
+            --accent-bronze-dark: #8C7355;
+        }
+        body.dark-theme {
+            --bg-linen: #171614;
+            --panel-bg: rgba(28, 26, 24, 0.80);
+            --border-stone: rgba(226, 221, 213, 0.14);
+            --text-charcoal: #F6F4F0;
+            --text-muted: #A8A29E;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            background-color: var(--bg-linen);
+            color: var(--text-charcoal);
+            user-select: none;
+            -webkit-font-smoothing: antialiased;
+        }
+        .font-editorial { font-family: 'Cormorant Garamond', Georgia, serif; }
+        #canvas-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+        canvas.main-webgl {
+            display: block;
+            width: 100%;
+            height: 100%;
+            outline: none;
+            touch-action: none;
+        }
+        /* Glassmorphism sutil con bordes en piedra */
+        .arch-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--border-stone);
+            box-shadow: 0 10px 30px -14px rgba(42, 39, 36, 0.08);
+            transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, background-color 0.3s ease, border-color 0.3s ease;
+        }
+        .arch-btn {
+            transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid var(--border-stone);
+            background: rgba(255, 255, 255, 0.55);
+            color: var(--text-charcoal);
+            font-size: 10px;
+            letter-spacing: 0.08em;
+        }
+        body.dark-theme .arch-btn {
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .arch-btn:hover {
+            border-color: var(--accent-bronze);
+            background: rgba(255, 255, 255, 0.92);
+        }
+        body.dark-theme .arch-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .arch-btn.active {
+            background-color: var(--text-charcoal);
+            color: var(--bg-linen);
+            border-color: var(--text-charcoal);
+        }
+        body.dark-theme .arch-btn.active {
+            background-color: var(--accent-bronze);
+            color: #FFFFFF;
+            border-color: var(--accent-bronze);
+        }
+        .btn-bronze {
+            background-color: var(--accent-bronze);
+            color: #FFFFFF;
+            border: 1px solid var(--accent-bronze);
+            transition: all 0.22s ease;
+        }
+        .btn-bronze:hover {
+            background-color: var(--accent-bronze-dark);
+            border-color: var(--accent-bronze-dark);
+        }
+        /* Sliders finos en bronce */
+        input[type="range"].arch-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 1.5px;
+            background: var(--border-stone);
+            outline: none;
+        }
+        input[type="range"].arch-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: var(--accent-bronze);
+            cursor: pointer;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 1px 5px rgba(42, 39, 36, 0.22);
+        }
+        .custom-scroll::-webkit-scrollbar { width: 3px; height: 3px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(166, 138, 100, 0.35); }
+
+        /* Hotspots discretos */
+        .hotspot-pin {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            pointer-events: auto;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+        .hotspot-pin:hover { transform: translate(-50%, -50%) scale(1.18); z-index: 15; }
+        .hotspot-pulse {
+            position: absolute;
+            inset: -4px;
+            border-radius: 9999px;
+            border: 1px solid var(--accent-bronze);
+            animation: pulseRing 2.8s infinite;
+        }
+        @keyframes pulseRing {
+            0% { transform: scale(0.92); opacity: 0.75; }
+            75% { transform: scale(1.8); opacity: 0; }
+            100% { transform: scale(1.8); opacity: 0; }
+        }
+        .measure-label {
+            position: absolute;
+            transform: translate(-50%, -100%);
+            background: var(--text-charcoal);
+            color: var(--bg-linen);
+            padding: 3px 8px;
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            pointer-events: none;
+            white-space: nowrap;
+            z-index: 12;
+        }
+        #loading-screen { transition: opacity 0.55s ease, visibility 0.55s ease; }
+        #drop-overlay {
+            background: rgba(246, 244, 240, 0.90);
+            backdrop-filter: blur(10px);
+            border: 1px dashed var(--accent-bronze);
+            transition: opacity 0.25s ease;
+        }
+        .sidebar-collapsed {
+            transform: translateX(-110%);
+            opacity: 0;
+            pointer-events: none !important;
+        }
+        @media (max-width: 640px) {
+            .sidebar-collapsed { transform: translateY(110%); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Pantalla de carga editorial -->
+    <div id="loading-screen" class="fixed inset-0 z-[100] bg-[#F6F4F0] flex flex-col items-center justify-center px-6">
+        <div class="text-center max-w-xs w-full">
+            <p class="text-[9px] uppercase tracking-[0.36em] text-[#A68A64] mb-3 font-medium">Dossier Arquitectónico</p>
+            <h1 class="font-editorial text-4xl font-medium text-[#2A2724] tracking-wide mb-8">Norix Villa</h1>
+            <div class="w-full h-[1.5px] bg-[#E2DDD5] overflow-hidden mb-3">
+                <div id="loading-bar" class="h-full bg-[#A68A64] w-0 transition-all duration-300"></div>
+            </div>
+            <div class="flex justify-between text-[9px] tracking-[0.16em] uppercase text-[#78716C]">
+                <span id="loading-status">Iniciando escena...</span>
+                <span id="loading-percent">0%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedor Principal WebGL -->
+    <div id="canvas-container">
+        <div id="hotspots-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+        <div id="measurements-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+    </div>
+
+    <!-- Cabecera editorial superior izquierda -->
+    <header class="fixed top-4 left-4 z-30 flex items-center gap-2.5 pointer-events-none">
+        <button id="btn-toggle-sidebar" title="Mostrar/Ocultar panel" class="pointer-events-auto arch-panel rounded-sm p-2.5 hover:border-[#A68A64] transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h11M4 17h16"></path>
+            </svg>
+        </button>
+        <div class="arch-panel rounded-sm px-4 py-2 pointer-events-auto flex items-center gap-4">
+            <div>
+                <h1 class="font-editorial text-[20px] font-medium tracking-wide leading-none">Norix Villa</h1>
+                <p id="model-name" class="text-[8.5px] uppercase tracking-[0.24em] text-[#78716C] mt-1 truncate max-w-[140px] sm:max-w-[190px]">Sin modelo · Cargar archivo</p>
+            </div>
+            <div class="h-6 w-px bg-[#E2DDD5] hidden sm:block"></div>
+            <label for="file-input" class="cursor-pointer btn-bronze rounded-sm px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] font-medium hidden sm:inline-block">
+                Cargar .GLB / .GLTF
+            </label>
+            <input id="file-input" type="file" accept=".glb,.gltf,.obj" class="hidden">
+        </div>
+    </header>
+
+    <!-- Controles discretos superior derecha (Sin ViewCube) -->
+    <div class="fixed top-4 right-4 z-30 flex items-center gap-2 pointer-events-auto">
+        <div class="arch-panel rounded-full w-9 h-9 flex items-center justify-center" title="Orientación Norte">
+            <div id="compass-needle" class="w-full h-full flex flex-col items-center justify-between py-1 transition-transform duration-75">
+                <span class="text-[7px] font-semibold text-[#A68A64] leading-none">N</span>
+                <div class="w-px h-2.5 bg-gradient-to-b from-[#A68A64] to-[#78716C]/35"></div>
+                <span class="text-[6px] text-[#78716C]/60 leading-none">S</span>
+            </div>
+        </div>
+        <button id="btn-screenshot" title="Captura de pantalla" class="arch-panel rounded-sm p-2.5 hover:border-[#A68A64] transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                <circle cx="12" cy="13" r="3"></circle>
+            </svg>
+        </button>
+        <button id="btn-fullscreen" title="Pantalla completa" class="arch-panel rounded-sm p-2.5 hover:border-[#A68A64] transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Panel Lateral Editorial Desplegable -->
+    <aside id="sidebar" class="fixed bottom-4 sm:bottom-auto sm:top-20 left-4 z-30 w-[calc(100vw-32px)] sm:w-[278px] max-h-[58vh] sm:max-h-[calc(100vh-100px)] arch-panel rounded-sm flex flex-col overflow-hidden pointer-events-auto">
+        
+        <!-- 3 pestañas limpias -->
+        <div class="grid grid-cols-3 border-b border-[#E2DDD5] px-2 pt-1 shrink-0">
+            <button data-tab="vistas" class="tab-btn active text-[9.5px] uppercase tracking-[0.2em] font-medium py-2.5 border-b border-[#2A2724]">Vistas</button>
+            <button data-tab="espacio" class="tab-btn text-[9.5px] uppercase tracking-[0.2em] font-medium py-2.5 border-b border-transparent text-[#78716C]">Espacio</button>
+            <button data-tab="luz" class="tab-btn text-[9.5px] uppercase tracking-[0.2em] font-medium py-2.5 border-b border-transparent text-[#78716C]">Luz</button>
+        </div>
+
+        <div class="p-4 overflow-y-auto custom-scroll flex-1 space-y-5 text-[11px]">
+
+            <!-- TAB 1: VISTAS Y ACABADOS -->
+            <div id="tab-vistas" class="tab-content space-y-5">
+                <div>
+                    <span class="block text-[8.5px] uppercase tracking-[0.26em] text-[#78716C] mb-2.5">Encuadres</span>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button data-cam="persp-ext" class="arch-btn py-2 px-2.5 rounded-sm text-left">Exterior</button>
+                        <button data-cam="persp-int" class="arch-btn py-2 px-2.5 rounded-sm text-left">Interior</button>
+                        <button data-cam="axon" class="arch-btn py-2 px-2.5 rounded-sm text-left">Axonométrica</button>
+                        <button data-cam="plan" class="arch-btn py-2 px-2.5 rounded-sm text-left">Planta</button>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="block text-[8.5px] uppercase tracking-[0.26em] text-[#78716C] mb-2.5">Acabado Visual</span>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button data-style="realistic" class="style-btn arch-btn active py-1.5 rounded-sm">Realista</button>
+                        <button data-style="clay" class="style-btn arch-btn py-1.5 rounded-sm">Clay</button>
+                        <button data-style="xray" class="style-btn arch-btn py-1.5 rounded-sm">Rayos X</button>
+                        <button data-style="edges" class="style-btn arch-btn py-1.5 rounded-sm">Aristas</button>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-[#E2DDD5] space-y-1.5">
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button id="btn-toggle-proj" class="arch-btn py-1.5 rounded-sm">Perspectiva</button>
+                        <button id="btn-autorotate" class="arch-btn py-1.5 rounded-sm">Auto-Rotar</button>
+                    </div>
+                    <button data-cam="reset" class="w-full arch-btn py-1.5 rounded-sm text-[#78716C]">Restablecer Cámara</button>
+                    <label for="file-input" class="sm:hidden cursor-pointer block w-full text-center btn-bronze rounded-sm py-2 text-[9px] uppercase tracking-[0.16em] font-medium mt-2">
+                        Cargar .GLB / .GLTF / .OBJ
+                    </label>
+                </div>
+            </div>
+
+            <!-- TAB 2: SECCIÓN H/V, CUBIERTA, EXPLOTADA Y HERRAMIENTAS -->
+            <div id="tab-espacio" class="tab-content hidden space-y-5">
+                <div class="space-y-3.5">
+                    <div>
+                        <div class="flex justify-between mb-1.5">
+                            <span class="text-[8.5px] uppercase tracking-[0.22em] text-[#78716C]">Sección Horizontal (Y)</span>
+                            <span id="val-clip-y" class="text-[10px] font-medium">Off</span>
+                        </div>
+                        <input type="range" id="slider-clip-y" min="-1" max="12" step="0.1" value="12" class="arch-slider">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between mb-1.5">
+                            <span class="text-[8.5px] uppercase tracking-[0.22em] text-[#78716C]">Sección Vertical (X)</span>
+                            <span id="val-clip-x" class="text-[10px] font-medium">Off</span>
+                        </div>
+                        <input type="range" id="slider-clip-x" min="-12" max="12" step="0.1" value="12" class="arch-slider">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between mb-1.5">
+                            <span class="text-[8.5px] uppercase tracking-[0.22em] text-[#78716C]">Vista Explotada</span>
+                            <span id="val-explode" class="text-[10px] font-medium">0%</span>
+                        </div>
+                        <input type="range" id="slider-explode" min="0" max="100" value="0" class="arch-slider">
+                    </div>
+
+                    <label class="flex items-center justify-between cursor-pointer pt-1">
+                        <span class="text-[11px]">Ocultar cubierta</span>
+                        <input type="checkbox" id="toggle-roof" class="accent-[#A68A64] w-3.5 h-3.5">
+                    </label>
+                </div>
+
+                <div class="pt-3 border-t border-[#E2DDD5] space-y-2">
+                    <span class="block text-[8.5px] uppercase tracking-[0.26em] text-[#78716C] mb-1">Herramientas</span>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button id="btn-measure-dist" class="arch-btn py-1.5 rounded-sm">Medir Distancia</button>
+                        <button id="btn-measure-clear" class="arch-btn py-1.5 rounded-sm text-[#78716C]">Limpiar Cotas</button>
+                    </div>
+                    <button id="btn-fps-mode" class="w-full arch-btn py-2 rounded-sm font-medium">Recorrido FPS (WASD)</button>
+                </div>
+
+                <div class="pt-3 border-t border-[#E2DDD5] grid grid-cols-2 gap-1.5">
+                    <button id="btn-open-plan" class="arch-btn py-1.5 rounded-sm">Ver Plano</button>
+                    <button id="btn-open-renders" class="arch-btn py-1.5 rounded-sm">Ver Renders</button>
+                </div>
+            </div>
+
+            <!-- TAB 3: ILUMINACIÓN SOLAR -->
+            <div id="tab-luz" class="tab-content hidden space-y-5">
+                <div>
+                    <span class="block text-[8.5px] uppercase tracking-[0.26em] text-[#78716C] mb-2.5">Escenario</span>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button data-light="day" class="light-btn arch-btn active py-1.5 rounded-sm">Día</button>
+                        <button data-light="sunset" class="light-btn arch-btn py-1.5 rounded-sm">Atardecer</button>
+                        <button data-light="night" class="light-btn arch-btn py-1.5 rounded-sm">Noche</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between mb-1.5">
+                        <span class="text-[8.5px] uppercase tracking-[0.22em] text-[#78716C]">Hora del Día</span>
+                        <span id="val-sun-hour" class="text-[10px] font-medium">13:30 h</span>
+                    </div>
+                    <input type="range" id="slider-sun-hour" min="6" max="22" step="0.25" value="13.5" class="arch-slider">
+                    <div class="flex justify-between text-[9px] text-[#78716C]/70 mt-1.5">
+                        <span>06:00</span><span>14:00</span><span>22:00</span>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-[#E2DDD5]">
+                    <p class="text-[10px] text-[#78716C] leading-relaxed">Ajusta la hora solar para estudiar la incidencia de luz mediterránea y sombras proyectadas en fachada y terraza.</p>
+                </div>
+            </div>
+
+        </div>
+    </aside>
+
+    <!-- Tarjeta editorial de Estancia Seleccionada -->
+    <div id="room-info-card" class="hidden fixed bottom-4 right-4 z-30 w-72 arch-panel rounded-sm p-5 pointer-events-auto">
+        <div class="flex items-start justify-between mb-2">
+            <div>
+                <span id="ri-floor" class="text-[8.5px] uppercase tracking-[0.28em] font-medium text-[#A68A64]">Planta Baja</span>
+                <h3 id="ri-name" class="font-editorial text-2xl font-medium leading-tight mt-0.5">Salón Principal</h3>
+            </div>
+            <button id="ri-close" class="text-[#78716C] hover:text-[#2A2724] text-sm p-1">✕</button>
+        </div>
+        <div class="flex items-center gap-3 text-[11px] text-[#78716C] mb-3 pb-3 border-b border-[#E2DDD5]">
+            <span class="font-medium text-[#2A2724]"><strong id="ri-area">42.5</strong> m²</span>
+            <span>·</span>
+            <span id="ri-cat">Zona de Día</span>
+        </div>
+        <p id="ri-desc" class="text-[11px] text-[#78716C] leading-relaxed mb-4">Espacio diáfano con ventanales de suelo a techo abiertos hacia la terraza y lámina de agua.</p>
+        <div class="grid grid-cols-3 gap-1.5 text-[9px] uppercase tracking-[0.12em]">
+            <button id="ri-zoom" class="arch-btn active py-1.5 rounded-sm">Acercar</button>
+            <button id="ri-plan" class="arch-btn py-1.5 rounded-sm">Plano</button>
+            <button id="ri-render" class="arch-btn py-1.5 rounded-sm">Render</button>
+        </div>
+    </div>
+
+    <!-- Modal: Plano Arquitectónico SVG -->
+    <div id="modal-plan" class="hidden fixed inset-0 z-50 bg-[#2A2724]/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#F6F4F0] text-[#2A2724] rounded-sm max-w-2xl w-full p-6 shadow-2xl border border-[#E2DDD5]">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <p class="text-[9px] uppercase tracking-[0.28em] text-[#A68A64]">Documentación Gráfica</p>
+                    <h2 class="font-editorial text-2xl font-medium">Plano Esquemático</h2>
+                </div>
+                <button class="modal-close text-[#78716C] hover:text-[#2A2724] text-lg px-2">✕</button>
+            </div>
+            <div class="bg-white border border-[#E2DDD5] p-4 flex items-center justify-center">
+                <p>Consulta los planos originales de NORIX en la página del proyecto.</p><a href="index.html#planos" target="_parent">Abrir planos ↗</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Galería de Renders -->
+    <div id="modal-renders" class="hidden fixed inset-0 z-50 bg-[#2A2724]/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#F6F4F0] text-[#2A2724] rounded-sm max-w-3xl w-full p-6 shadow-2xl border border-[#E2DDD5]">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <p class="text-[9px] uppercase tracking-[0.28em] text-[#A68A64]">Visualización Editorial</p>
+                    <h2 class="font-editorial text-2xl font-medium">Renders de Proyecto</h2>
+                </div>
+                <button class="modal-close text-[#78716C] hover:text-[#2A2724] text-lg px-2">✕</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-white border border-[#E2DDD5] overflow-hidden">
+                    <img src="img/exterior-jardin-piscina.webp" alt="Render Exterior" class="w-full h-44 object-cover">
+                    <p class="p-3 text-[11px] tracking-wide">Fachada Principal — Luz de Mediodía</p>
+                </div>
+                <a href="index.html#exteriores" target="_parent">Ver galería del proyecto ↗</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay Drag & Drop -->
+    <div id="drop-overlay" class="fixed inset-4 z-50 flex flex-col items-center justify-center opacity-0 pointer-events-none">
+        <p class="font-editorial text-3xl text-[#2A2724]">Suelta tu archivo 3D aquí</p>
+        <p class="text-[10px] uppercase tracking-[0.24em] text-[#A68A64] mt-1.5">.glb · .gltf · .obj</p>
+    </div>
+
+    <!-- Toast minimalista -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] bg-[#2A2724] text-[#F6F4F0] text-[10px] uppercase tracking-[0.12em] px-5 py-2.5 shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 rounded-sm"></div>
+
+    <!-- Script Principal ES Module con Three.js r160 -->
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+        import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+        import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+        import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+        /* =====================================================================
+           ESTADO GLOBAL DEL VISOR 3D
+           ===================================================================== */
+        let scene, camera, perspCamera, orthoCamera, renderer, controls;
+        let gltfLoader, objLoader;
+        let currentModel = null;
+        let houseLevels = { PB: null, PA: null, Cubierta: null };
+        let sunLight, ambientLight, hemiLight, interiorLight, groundMesh;
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        // Planos de sección horizontal (Y) y vertical (X)
+        const clipPlaneY = new THREE.Plane(new THREE.Vector3(0, -1, 0), 12);
+        const clipPlaneX = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 12);
+
+        // Cámara y modo Primera Persona
+        let isCameraAnimating = false;
+        const targetCamPos = new THREE.Vector3();
+        const targetLookAt = new THREE.Vector3();
+        let isOrtho = false;
+        let isFPS = false;
+        const fpsKeys = {};
+        let fpsYaw = -0.6, fpsPitch = 0;
+        let isFPSDragging = false;
+        let lastMouse = { x: 0, y: 0 };
+
+        // Estilos y materiales
+        const originalMaterials = new Map();
+        let edgeLines = [];
+
+        // Medición de distancia
+        let measureMode = false;
+        let measurePoints = [];
+        const measureObjects = new THREE.Group();
+        let measureLabels = [];
+
+        // Datos de estancias
+        const roomsData = [
+            { id: 'salon', name: 'Salón Principal', floor: 'Planta Baja', area: '42.5', cat: 'Zona de Día', desc: 'Espacio diáfano con ventanales de suelo a techo abiertos hacia la terraza de teca y la lámina de agua.', pos: new THREE.Vector3(-2.5, 1.8, 0.2), cam: new THREE.Vector3(-5.2, 1.9, 3.8) },
+            { id: 'cocina', name: 'Cocina & Comedor', floor: 'Planta Baja', area: '28.0', cat: 'Zona de Día', desc: 'Isla central minimalista integrada con el comedor y conexión directa al porche exterior.', pos: new THREE.Vector3(2.8, 1.8, -0.5), cam: new THREE.Vector3(1.5, 1.9, 3.2) },
+            { id: 'piscina', name: 'Piscina & Terraza', floor: 'Exterior', area: '51.2', cat: 'Exterior', desc: 'Lámina de agua serena bordeada por solárium de madera natural y vegetación mediterránea.', pos: new THREE.Vector3(5.2, 0.8, 3.2), cam: new THREE.Vector3(9.5, 4.2, 9.2) },
+            { id: 'suite', name: 'Suite Principal', floor: 'Planta Alta', area: '34.0', cat: 'Zona de Noche', desc: 'Volumen superior retranqueado con vistas despejadas y protección solar pasiva.', pos: new THREE.Vector3(1.6, 5.2, -0.2), cam: new THREE.Vector3(-2.5, 5.8, 5.5) }
+        ];
+        let hotspotEls = [];
+
+        const defaultCamPos = new THREE.Vector3(17, 10.5, 19);
+        const defaultTarget = new THREE.Vector3(0, 2.0, 0);
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('opacity-0');
+            clearTimeout(el._t);
+            el._t = setTimeout(() => el.classList.add('opacity-0'), 2800);
+        }
+
+        function setLoadProgress(pct, text) {
+            document.getElementById('loading-bar').style.width = pct + '%';
+            document.getElementById('loading-percent').textContent = Math.round(pct) + '%';
+            document.getElementById('loading-status').textContent = text;
+        }
+
+        function tick() { return new Promise(r => setTimeout(r, 30)); }
+
+        async function initApp() {
+            setLoadProgress(15, 'Preparando escena...');
+            await tick();
+
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xF6F4F0);
+            scene.fog = new THREE.Fog(0xF6F4F0, 50, 130);
+
+            const aspect = window.innerWidth / window.innerHeight;
+            perspCamera = new THREE.PerspectiveCamera(40, aspect, 0.1, 250);
+            perspCamera.position.copy(defaultCamPos);
+
+            const frustum = 18;
+            orthoCamera = new THREE.OrthographicCamera(-frustum * aspect / 2, frustum * aspect / 2, frustum / 2, -frustum / 2, 0.1, 250);
+            orthoCamera.position.copy(defaultCamPos);
+            camera = perspCamera;
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.localClippingEnabled = true;
+            renderer.clippingPlanes = [clipPlaneY, clipPlaneX];
+            renderer.outputColorSpace = THREE.SRGBColorSpace;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.04;
+            renderer.domElement.classList.add('main-webgl');
+            container.insertBefore(renderer.domElement, container.firstChild);
+
+            // Entorno RoomEnvironment para reflejos PBR, cristales y clearcoat
+            const pmremGenerator = new THREE.PMREMGenerator(renderer);
+            scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+
+            // Configuración de GLTFLoader + DRACOLoader + OBJLoader
+            const dracoLoader = new DRACOLoader();
+            dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
+            gltfLoader = new GLTFLoader();
+            gltfLoader.setDRACOLoader(dracoLoader);
+            objLoader = new OBJLoader();
+
+            controls = new OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.06;
+            controls.maxPolarAngle = Math.PI / 2 - 0.015;
+            controls.minDistance = 1.5;
+            controls.maxDistance = 90;
+            controls.target.copy(defaultTarget);
+            controls.addEventListener('start', () => { isCameraAnimating = false; });
+
+            setLoadProgress(45, 'Configurando iluminación...');
+            await tick();
+            setupLights();
+            setupGround();
+            scene.add(measureObjects);
+
+            setLoadProgress(75, 'Preparando visor...');
+            await tick();
+            // Sin geometría de demostración: espera un archivo local.
+            // Hotspots pendientes de datos reales.
+            setupUIEvents();
+            setupDragAndDrop();
+            window.addEventListener('resize', onWindowResize);
+
+            setLoadProgress(100, 'Listo');
+            setTimeout(() => {
+                const ls = document.getElementById('loading-screen');
+                ls.style.opacity = '0';
+                setTimeout(() => ls.style.visibility = 'hidden', 550);
+            }, 220);
+
+            animate();
+        }
+
+        function setupLights() {
+            hemiLight = new THREE.HemisphereLight(0xffffff, 0xeae5dc, 0.55);
+            scene.add(hemiLight);
+
+            ambientLight = new THREE.AmbientLight(0xffffff, 0.2);
+            scene.add(ambientLight);
+
+            sunLight = new THREE.DirectionalLight(0xfffaf2, 1.45);
+            sunLight.castShadow = true;
+            sunLight.shadow.mapSize.set(2048, 2048);
+            sunLight.shadow.camera.near = 2;
+            sunLight.shadow.camera.far = 80;
+            const d = 24;
+            sunLight.shadow.camera.left = -d;
+            sunLight.shadow.camera.right = d;
+            sunLight.shadow.camera.top = d;
+            sunLight.shadow.camera.bottom = -d;
+            sunLight.shadow.bias = -0.0004;
+            sunLight.shadow.normalBias = 0.02;
+            scene.add(sunLight);
+
+            interiorLight = new THREE.PointLight(0xffcb80, 0.0, 22);
+            interiorLight.position.set(0, 2.3, 0.2);
+            scene.add(interiorLight);
+
+            updateSunFromHour(13.5);
+        }
+
+        function updateSunFromHour(hour) {
+            const t = (hour - 6) / 14;
+            const angle = t * Math.PI;
+            const radius = 32;
+            sunLight.position.set(Math.cos(angle) * radius, Math.max(1.5, Math.sin(angle) * 28), 14 - t * 6);
+
+            const isNight = hour >= 20 || hour <= 6.5;
+            const isSunset = (hour >= 17.5 && hour < 20) || (hour > 6.5 && hour < 8.5);
+            document.body.classList.toggle('dark-theme', isNight);
+
+            if (isNight) {
+                scene.background.setHex(0x171614);
+                scene.fog.color.setHex(0x171614);
+                sunLight.color.setHex(0x8faed4);
+                sunLight.intensity = 0.45;
+                interiorLight.intensity = 3.6;
+            } else if (isSunset) {
+                scene.background.setHex(0xEBDDD0);
+                scene.fog.color.setHex(0xEBDDD0);
+                sunLight.color.setHex(0xffa95c);
+                sunLight.intensity = 1.5;
+                interiorLight.intensity = 1.8;
+            } else {
+                scene.background.setHex(0xF6F4F0);
+                scene.fog.color.setHex(0xF6F4F0);
+                sunLight.color.setHex(0xfffaf2);
+                sunLight.intensity = 1.45;
+                interiorLight.intensity = 0.0;
+            }
+        }
+
+        function setupGround() {
+            const geo = new THREE.PlaneGeometry(180, 180);
+            const mat = new THREE.MeshStandardMaterial({ color: 0xECE8E1, roughness: 0.96 });
+            groundMesh = new THREE.Mesh(geo, mat);
+            groundMesh.rotation.x = -Math.PI / 2;
+            groundMesh.receiveShadow = true;
+            scene.add(groundMesh);
+        }
+
+        function addPart(parent, geo, mat, x, y, z, meta) {
+            const mesh = new THREE.Mesh(geo, mat.clone());
+            mesh.position.set(x, y, z);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            mesh.userData = Object.assign({ floor: 'PB', roomId: null }, meta);
+            parent.add(mesh);
+            originalMaterials.set(mesh.uuid, mesh.material);
+            return mesh;
+        }
+
+        function buildMediterraneanVilla() {
+            const root = new THREE.Group();
+            const pb = new THREE.Group();
+            const pa = new THREE.Group();
+            const cub = new THREE.Group();
+            houseLevels = { PB: pb, PA: pa, Cubierta: cub };
+
+            const mWall = new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.88, metalness: 0.02 });
+            const mStone = new THREE.MeshStandardMaterial({ color: 0xd8d2c6, roughness: 0.9 });
+            const mWood = new THREE.MeshStandardMaterial({ color: 0xb08962, roughness: 0.78 });
+            const mMetal = new THREE.MeshStandardMaterial({ color: 0x2A2724, roughness: 0.4, metalness: 0.6 });
+            const mGlass = new THREE.MeshPhysicalMaterial({ color: 0xdcebf5, roughness: 0.06, transmission: 0.75, transparent: true, opacity: 0.55, ior: 1.5 });
+            const mWater = new THREE.MeshPhysicalMaterial({ color: 0x5c9ea1, roughness: 0.08, clearcoat: 0.9, transparent: true, opacity: 0.86 });
+            const mFoliage = new THREE.MeshStandardMaterial({ color: 0x768567, roughness: 0.88 });
+            const mSofa = new THREE.MeshStandardMaterial({ color: 0xded7cb, roughness: 0.92 });
+
+            // Planta Baja
+            addPart(pb, new THREE.BoxGeometry(15.5, 0.35, 11.5), mStone, 0, 0.175, 0.5, { floor: 'PB' });
+            addPart(pb, new THREE.BoxGeometry(10.5, 0.12, 4.6), mWood, -1.5, 0.41, 3.2, { floor: 'PB', roomId: 'piscina' });
+            addPart(pb, new THREE.BoxGeometry(4.2, 0.28, 4.8), mWall, 5.4, 0.26, 3.2, { floor: 'PB', roomId: 'piscina' });
+            addPart(pb, new THREE.BoxGeometry(3.6, 0.29, 4.2), mWater, 5.4, 0.27, 3.2, { floor: 'PB', roomId: 'piscina' });
+            addPart(pb, new THREE.BoxGeometry(11.2, 3.4, 0.38), mWall, -1, 2.05, -2.5, { floor: 'PB', roomId: 'salon' });
+            addPart(pb, new THREE.BoxGeometry(0.38, 3.4, 5.2), mWall, -6.4, 2.05, -0.1, { floor: 'PB', roomId: 'salon' });
+            addPart(pb, new THREE.BoxGeometry(3.4, 3.4, 5.2), mWall, 3.1, 2.05, -0.1, { floor: 'PB', roomId: 'cocina' });
+            addPart(pb, new THREE.BoxGeometry(7.9, 3.15, 0.08), mGlass, -2.2, 1.92, 1.5, { floor: 'PB', roomId: 'salon' });
+            [-6.1, -3.5, -0.9, 1.6].forEach(x => addPart(pb, new THREE.BoxGeometry(0.08, 3.2, 0.14), mMetal, x, 1.95, 1.5, { floor: 'PB' }));
+            addPart(pb, new THREE.BoxGeometry(0.16, 3.3, 0.16), mMetal, -6.1, 2.0, 4.3, { floor: 'PB' });
+            addPart(pb, new THREE.BoxGeometry(3.2, 0.65, 1.1), mSofa, -3.4, 0.68, -0.8, { floor: 'PB', roomId: 'salon' });
+            addPart(pb, new THREE.BoxGeometry(1.6, 0.36, 0.8), mWood, -3.4, 0.53, 0.45, { floor: 'PB', roomId: 'salon' });
+            addPart(pb, new THREE.BoxGeometry(2.4, 0.9, 0.95), mStone, 2.8, 0.8, 0.4, { floor: 'PB', roomId: 'cocina' });
+            for (let i = 0; i < 6; i++) addPart(pb, new THREE.BoxGeometry(0.08, 3.25, 0.32), mWood, 2.2 + i * 0.42, 2.0, 2.7, { floor: 'PB' });
+            addPart(pb, new THREE.BoxGeometry(1.6, 0.5, 1.6), mWall, -5.9, 0.6, 4.9, { floor: 'PB' });
+            addPart(pb, new THREE.CylinderGeometry(0.08, 0.12, 1.8, 8), mWood, -5.9, 1.6, 4.9, { floor: 'PB' });
+            const foliage = addPart(pb, new THREE.DodecahedronGeometry(0.95, 1), mFoliage, -5.9, 2.6, 4.9, { floor: 'PB' });
+            foliage.scale.set(1.2, 0.75, 1.1);
+
+            // Planta Alta
+            addPart(pa, new THREE.BoxGeometry(13.2, 0.42, 8.2), mWall, -0.6, 3.82, 0.8, { floor: 'PA' });
+            addPart(pa, new THREE.BoxGeometry(12.6, 0.05, 7.6), mWood, -0.6, 3.59, 0.8, { floor: 'PA' });
+            addPart(pa, new THREE.BoxGeometry(6.4, 2.8, 4.4), mWall, 1.6, 5.42, -0.5, { floor: 'PA', roomId: 'suite' });
+            addPart(pa, new THREE.BoxGeometry(3.8, 2.1, 0.08), mGlass, 1.2, 5.4, 1.72, { floor: 'PA', roomId: 'suite' });
+            addPart(pa, new THREE.BoxGeometry(3.9, 0.1, 0.15), mMetal, 1.2, 6.45, 1.72, { floor: 'PA' });
+            addPart(pa, new THREE.BoxGeometry(2.0, 0.55, 2.1), mSofa, 2.2, 4.3, -0.8, { floor: 'PA', roomId: 'suite' });
+
+            // Cubierta
+            addPart(cub, new THREE.BoxGeometry(7.3, 0.36, 5.5), mWall, 1.6, 6.95, -0.3, { floor: 'Cubierta' });
+            addPart(cub, new THREE.BoxGeometry(6.9, 0.12, 5.1), mStone, 1.6, 7.15, -0.3, { floor: 'Cubierta' });
+
+            root.add(pb, pa, cub);
+            currentModel = root;
+            scene.add(currentModel);
+        }
+
+        function createHotspots() {
+            const layer = document.getElementById('hotspots-layer');
+            layer.innerHTML = '';
+            hotspotEls = [];
+            roomsData.forEach(r => {
+                const el = document.createElement('button');
+                el.className = 'hotspot-pin w-5 h-5 rounded-full bg-[#2A2724]/90 text-[#F6F4F0] text-[10px] font-medium flex items-center justify-center border border-[#F6F4F0]/80 shadow-md';
+                el.innerHTML = `<span class="hotspot-pulse"></span><span>+</span>`;
+                el.title = r.name;
+                el.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    selectRoom(r.id);
+                    animateCameraTo(r.cam, r.pos);
+                });
+                layer.appendChild(el);
+                hotspotEls.push({ el, pos: r.pos });
+            });
+        }
+
+        function selectRoom(roomId) {
+            const r = roomsData.find(x => x.id === roomId);
+            if (!r) return;
+            document.getElementById('ri-floor').textContent = r.floor;
+            document.getElementById('ri-name').textContent = r.name;
+            document.getElementById('ri-area').textContent = r.area;
+            document.getElementById('ri-cat').textContent = r.cat;
+            document.getElementById('ri-desc').textContent = r.desc;
+            document.getElementById('room-info-card').classList.remove('hidden');
+            document.getElementById('ri-zoom').onclick = () => animateCameraTo(r.cam, r.pos);
+        }
+
+        function applyRenderStyle(style) {
+            document.querySelectorAll('.style-btn').forEach(b => b.classList.toggle('active', b.dataset.style === style));
+            edgeLines.forEach(l => l.parent && l.parent.remove(l));
+            edgeLines = [];
+            if (!currentModel) return;
+            currentModel.traverse(child => {
+                if (!child.isMesh) return;
+                if (style === 'realistic') {
+                    const orig = originalMaterials.get(child.uuid);
+                    if (orig) child.material = orig;
+                } else if (style === 'clay') {
+                    child.material = new THREE.MeshStandardMaterial({ color: 0xEAE5DC, roughness: 0.94, metalness: 0.0 });
+                } else if (style === 'xray') {
+                    child.material = new THREE.MeshBasicMaterial({ color: 0xA68A64, transparent: true, opacity: 0.16, wireframe: false, depthWrite: false });
+                    const edges = new THREE.EdgesGeometry(child.geometry, 28);
+                    const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x2A2724, transparent: true, opacity: 0.35 }));
+                    child.add(line);
+                    edgeLines.push(line);
+                } else if (style === 'edges') {
+                    child.material = new THREE.MeshStandardMaterial({ color: 0xFAF8F5, roughness: 0.95 });
+                    const edges = new THREE.EdgesGeometry(child.geometry, 25);
+                    const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x2A2724, transparent: true, opacity: 0.55 }));
+                    child.add(line);
+                    edgeLines.push(line);
+                }
+            });
+        }
+
+        function clearMeasurements() {
+            while (measureObjects.children.length > 0) measureObjects.remove(measureObjects.children[0]);
+            measurePoints = [];
+            document.getElementById('measurements-layer').innerHTML = '';
+            measureLabels = [];
+        }
+
+        function addMeasurePoint(point) {
+            measurePoints.push(point.clone());
+            const dot = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 10), new THREE.MeshBasicMaterial({ color: 0xA68A64 }));
+            dot.position.copy(point);
+            measureObjects.add(dot);
+
+            if (measurePoints.length === 2) {
+                measureObjects.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(measurePoints), new THREE.LineBasicMaterial({ color: 0x2A2724 })));
+                const d = measurePoints[0].distanceTo(measurePoints[1]).toFixed(2);
+                const mid = measurePoints[0].clone().add(measurePoints[1]).multiplyScalar(0.5);
+                const el = document.createElement('div');
+                el.className = 'measure-label';
+                el.textContent = `${d} m`;
+                document.getElementById('measurements-layer').appendChild(el);
+                measureLabels.push({ el, pos: mid });
+                measurePoints = [];
+            }
+        }
+
+        function animateCameraTo(pos, target) {
+            if (isFPS) toggleFPS(false);
+            targetCamPos.copy(pos);
+            targetLookAt.copy(target);
+            isCameraAnimating = true;
+        }
+
+        function setCameraPreset(name) {
+            switch (name) {
+                case 'persp-ext': animateCameraTo(defaultCamPos, defaultTarget); break;
+                case 'persp-int': animateCameraTo(new THREE.Vector3(-4.8, 1.8, 3.2), new THREE.Vector3(0.5, 1.6, -1.5)); break;
+                case 'axon': animateCameraTo(new THREE.Vector3(20, 18, 20), defaultTarget); break;
+                case 'plan': animateCameraTo(new THREE.Vector3(0, 30, 0.05), new THREE.Vector3(0, 0, 0)); break;
+                case 'reset': animateCameraTo(defaultCamPos, defaultTarget); break;
+            }
+        }
+
+        function toggleFPS(forceState) {
+            isFPS = typeof forceState === 'boolean' ? forceState : !isFPS;
+            document.getElementById('btn-fps-mode').classList.toggle('active', isFPS);
+            controls.enabled = !isFPS;
+            if (isFPS) {
+                camera.position.set(-4.5, 1.75, 4.5);
+                showToast('Recorrido FPS activo (WASD + Arrastrar)');
+            } else {
+                showToast('Modo órbita restaurado');
+            }
+        }
+
+        function formatHour(h) {
+            const hh = Math.floor(h);
+            const mm = Math.round((h - hh) * 60);
+            return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} h`;
+        }
+
+        function setupUIEvents() {
+            document.getElementById('btn-toggle-sidebar').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('sidebar-collapsed');
+            });
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.tab-btn').forEach(b => {
+                        b.classList.remove('active', 'border-[#2A2724]');
+                        b.classList.add('border-transparent', 'text-[#78716C]');
+                    });
+                    btn.classList.add('active', 'border-[#2A2724]');
+                    btn.classList.remove('border-transparent', 'text-[#78716C]');
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+                    document.getElementById(`tab-${btn.dataset.tab}`).classList.remove('hidden');
+                });
+            });
+
+            document.querySelectorAll('[data-cam]').forEach(b => b.addEventListener('click', () => setCameraPreset(b.dataset.cam)));
+            document.querySelectorAll('.style-btn').forEach(b => b.addEventListener('click', () => applyRenderStyle(b.dataset.style)));
+
+            document.getElementById('btn-toggle-proj').addEventListener('click', (e) => {
+                isOrtho = !isOrtho;
+                const pos = camera.position.clone(), tgt = controls.target.clone();
+                camera = isOrtho ? orthoCamera : perspCamera;
+                camera.position.copy(pos);
+                controls.object = camera;
+                controls.target.copy(tgt);
+                controls.update();
+                e.target.textContent = isOrtho ? 'Ortogonal' : 'Perspectiva';
+            });
+
+            document.getElementById('btn-autorotate').addEventListener('click', (e) => {
+                controls.autoRotate = !controls.autoRotate;
+                controls.autoRotateSpeed = 0.9;
+                e.target.classList.toggle('active', controls.autoRotate);
+            });
+
+            document.getElementById('toggle-roof').addEventListener('change', (e) => {
+                if (houseLevels.Cubierta) houseLevels.Cubierta.visible = !e.target.checked;
+            });
+
+            document.getElementById('slider-explode').addEventListener('input', (e) => {
+                const v = Number(e.target.value);
+                document.getElementById('val-explode').textContent = v + '%';
+                if (houseLevels.PA) houseLevels.PA.position.y = (v / 100) * 3.8;
+                if (houseLevels.Cubierta) houseLevels.Cubierta.position.y = (v / 100) * 7.6;
+            });
+
+            document.getElementById('slider-clip-y').addEventListener('input', (e) => {
+                const v = parseFloat(e.target.value);
+                clipPlaneY.constant = v;
+                document.getElementById('val-clip-y').textContent = v >= 11.9 ? 'Off' : v.toFixed(1) + ' m';
+            });
+
+            document.getElementById('slider-clip-x').addEventListener('input', (e) => {
+                const v = parseFloat(e.target.value);
+                clipPlaneX.constant = v;
+                document.getElementById('val-clip-x').textContent = v >= 11.9 ? 'Off' : v.toFixed(1) + ' m';
+            });
+
+            document.querySelectorAll('.light-btn').forEach(b => {
+                b.addEventListener('click', () => {
+                    document.querySelectorAll('.light-btn').forEach(x => x.classList.remove('active'));
+                    b.classList.add('active');
+                    const h = b.dataset.light === 'day' ? 13.5 : b.dataset.light === 'sunset' ? 18.8 : 21.5;
+                    document.getElementById('slider-sun-hour').value = h;
+                    document.getElementById('val-sun-hour').textContent = formatHour(h);
+                    updateSunFromHour(h);
+                });
+            });
+
+            document.getElementById('slider-sun-hour').addEventListener('input', (e) => {
+                const h = parseFloat(e.target.value);
+                document.getElementById('val-sun-hour').textContent = formatHour(h);
+                updateSunFromHour(h);
+            });
+
+            document.getElementById('btn-measure-dist').addEventListener('click', (e) => {
+                measureMode = !measureMode;
+                measurePoints = [];
+                e.target.classList.toggle('active', measureMode);
+                showToast(measureMode ? 'Haz clic en 2 puntos del modelo' : 'Medición desactivada');
+            });
+            document.getElementById('btn-measure-clear').addEventListener('click', clearMeasurements);
+
+            document.getElementById('btn-fps-mode').addEventListener('click', () => toggleFPS());
+            window.addEventListener('keydown', (e) => { fpsKeys[e.code] = true; });
+            window.addEventListener('keyup', (e) => { fpsKeys[e.code] = false; });
+
+            document.getElementById('btn-open-plan').addEventListener('click', () => document.getElementById('modal-plan').classList.remove('hidden'));
+            document.getElementById('ri-plan').addEventListener('click', () => document.getElementById('modal-plan').classList.remove('hidden'));
+            document.getElementById('btn-open-renders').addEventListener('click', () => document.getElementById('modal-renders').classList.remove('hidden'));
+            document.getElementById('ri-render').addEventListener('click', () => document.getElementById('modal-renders').classList.remove('hidden'));
+            document.getElementById('ri-close').addEventListener('click', () => document.getElementById('room-info-card').classList.add('hidden'));
+            document.querySelectorAll('.modal-close').forEach(b => b.addEventListener('click', () => b.closest('.fixed').classList.add('hidden')));
+
+            document.getElementById('btn-screenshot').addEventListener('click', () => {
+                renderer.render(scene, camera);
+                const a = document.createElement('a');
+                a.href = renderer.domElement.toDataURL('image/png');
+                a.download = 'norix-villa-visor-3d.png';
+                a.click();
+                showToast('Captura guardada en PNG');
+            });
+
+            document.getElementById('btn-fullscreen').addEventListener('click', () => {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+                else document.exitFullscreen();
+            });
+
+            renderer.domElement.addEventListener('pointerdown', (e) => {
+                if (isFPS) { isFPSDragging = true; lastMouse = { x: e.clientX, y: e.clientY }; return; }
+                const rect = renderer.domElement.getBoundingClientRect();
+                mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                raycaster.setFromCamera(mouse, camera);
+
+                if (measureMode) {
+                    const hits = raycaster.intersectObjects(currentModel ? [currentModel] : [], true);
+                    if (hits.length > 0) addMeasurePoint(hits[0].point);
+                    return;
+                }
+                const hits = currentModel ? raycaster.intersectObject(currentModel, true) : [];
+                if (hits.length > 0 && hits[0].object.userData.roomId) selectRoom(hits[0].object.userData.roomId);
+            });
+            window.addEventListener('pointermove', (e) => {
+                if (!isFPS || !isFPSDragging) return;
+                fpsYaw -= (e.clientX - lastMouse.x) * 0.004;
+                fpsPitch = Math.max(-0.9, Math.min(0.9, fpsPitch - (e.clientY - lastMouse.y) * 0.004));
+                lastMouse = { x: e.clientX, y: e.clientY };
+            });
+            window.addEventListener('pointerup', () => { isFPSDragging = false; });
+
+            document.getElementById('file-input').addEventListener('change', (e) => {
+                if (e.target.files[0]) loadModelFile(e.target.files[0]);
+            });
+        }
+
+        function setupDragAndDrop() {
+            const overlay = document.getElementById('drop-overlay');
+            let cnt = 0;
+            window.addEventListener('dragenter', (e) => { e.preventDefault(); cnt++; overlay.classList.remove('opacity-0'); });
+            window.addEventListener('dragleave', (e) => { e.preventDefault(); cnt--; if (cnt === 0) overlay.classList.add('opacity-0'); });
+            window.addEventListener('dragover', (e) => e.preventDefault());
+            window.addEventListener('drop', (e) => {
+                e.preventDefault(); cnt = 0; overlay.classList.add('opacity-0');
+                if (e.dataTransfer.files[0]) loadModelFile(e.dataTransfer.files[0]);
+            });
+        }
+
+        function loadModelFile(file) {
+            const ext = file.name.split('.').pop().toLowerCase();
+            if (!['glb', 'gltf', 'obj'].includes(ext)) return showToast('Usa archivos .glb, .gltf o .obj');
+            const url = URL.createObjectURL(file);
+            showToast(`Cargando ${file.name}...`);
+
+            const onDone = (obj) => {
+                if (currentModel) scene.remove(currentModel);
+                originalMaterials.clear();
+                edgeLines = [];
+
+                // Normalización automática del modelo
+                const box = new THREE.Box3().setFromObject(obj);
+                const center = box.getCenter(new THREE.Vector3());
+                const size = box.getSize(new THREE.Vector3());
+                const maxDim = Math.max(size.x, size.y, size.z) || 1;
+                const scale = 14 / maxDim;
+                obj.scale.setScalar(scale);
+
+                const scaledBox = new THREE.Box3().setFromObject(obj);
+                const scaledCenter = scaledBox.getCenter(new THREE.Vector3());
+                obj.position.set(-scaledCenter.x, -scaledBox.min.y, -scaledCenter.z);
+
+                obj.traverse(c => {
+                    if (c.isMesh) {
+                        c.castShadow = true;
+                        c.receiveShadow = true;
+                        originalMaterials.set(c.uuid, c.material);
+                    }
+                });
+
+                currentModel = obj;
+                houseLevels = { PB: null, PA: null, Cubierta: null };
+                scene.add(obj);
+                document.getElementById('model-name').textContent = file.name;
+                animateCameraTo(defaultCamPos, defaultTarget);
+                URL.revokeObjectURL(url);
+                showToast('Modelo cargado con éxito');
+            };
+
+            if (ext === 'obj') {
+                objLoader.load(url, (obj) => {
+                    obj.traverse(c => { if (c.isMesh) c.material = new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.85 }); });
+                    onDone(obj);
+                }, undefined, () => showToast('Error al cargar el archivo OBJ'));
+            } else {
+                gltfLoader.load(url, (gltf) => onDone(gltf.scene), undefined, () => showToast('Error al cargar el archivo GLTF/GLB'));
+            }
+        }
+
+        function onWindowResize() {
+            const w = window.innerWidth, h = window.innerHeight, aspect = w / h;
+            perspCamera.aspect = aspect;
+            perspCamera.updateProjectionMatrix();
+            const frustum = 18;
+            orthoCamera.left = -frustum * aspect / 2;
+            orthoCamera.right = frustum * aspect / 2;
+            orthoCamera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+        }
+
+        function projectToScreen(vec3) {
+            const v = vec3.clone().project(camera);
+            return { x: (v.x * 0.5 + 0.5) * window.innerWidth, y: (-v.y * 0.5 + 0.5) * window.innerHeight, visible: v.z < 1 };
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            if (isFPS) {
+                const speed = 0.12;
+                const dir = new THREE.Vector3(-Math.sin(fpsYaw), 0, -Math.cos(fpsYaw));
+                const right = new THREE.Vector3(Math.cos(fpsYaw), 0, -Math.sin(fpsYaw));
+                if (fpsKeys['KeyW'] || fpsKeys['ArrowUp']) camera.position.addScaledVector(dir, speed);
+                if (fpsKeys['KeyS'] || fpsKeys['ArrowDown']) camera.position.addScaledVector(dir, -speed);
+                if (fpsKeys['KeyA'] || fpsKeys['ArrowLeft']) camera.position.addScaledVector(right, -speed);
+                if (fpsKeys['KeyD'] || fpsKeys['ArrowRight']) camera.position.addScaledVector(right, speed);
+                camera.lookAt(camera.position.clone().add(new THREE.Vector3(-Math.sin(fpsYaw) * Math.cos(fpsPitch), Math.sin(fpsPitch), -Math.cos(fpsYaw) * Math.cos(fpsPitch))));
+            } else {
+                if (isCameraAnimating) {
+                    camera.position.lerp(targetCamPos, 0.08);
+                    controls.target.lerp(targetLookAt, 0.08);
+                    if (camera.position.distanceTo(targetCamPos) < 0.05) isCameraAnimating = false;
+                }
+                controls.update();
+            }
+
+            // Brújula discreta
+            const q = camera.quaternion.clone().invert();
+            const e = new THREE.Euler().setFromQuaternion(q, 'YXZ');
+            document.getElementById('compass-needle').style.transform = `rotate(${THREE.MathUtils.radToDeg(e.y)}deg)`;
+
+            hotspotEls.forEach(h => {
+                const p = projectToScreen(h.pos);
+                h.el.style.left = p.x + 'px';
+                h.el.style.top = p.y + 'px';
+                h.el.style.opacity = p.visible ? '1' : '0';
+            });
+            measureLabels.forEach(m => {
+                const p = projectToScreen(m.pos);
+                m.el.style.left = p.x + 'px';
+                m.el.style.top = p.y + 'px';
+            });
+
+            renderer.render(scene, camera);
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
