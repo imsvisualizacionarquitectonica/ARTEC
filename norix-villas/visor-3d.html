@@ -276,8 +276,6 @@
                     <div class="grid grid-cols-2 gap-1.5">
                         <button data-style="realistic" class="style-btn arch-btn active py-1.5 rounded-sm">Realista</button>
                         <button data-style="clay" class="style-btn arch-btn py-1.5 rounded-sm">Clay</button>
-                        <button data-style="xray" class="style-btn arch-btn py-1.5 rounded-sm">Rayos X</button>
-                        <button data-style="edges" class="style-btn arch-btn py-1.5 rounded-sm">Aristas</button>
                     </div>
                 </div>
 
@@ -748,31 +746,18 @@
             document.getElementById('ri-zoom').onclick = () => animateCameraTo(r.cam, r.pos);
         }
 
+        const clayMaterial = new THREE.MeshStandardMaterial({color:0xe9e5dd,roughness:0.88,metalness:0,side:THREE.DoubleSide});
+        let activeRenderStyle = 'realistic';
         function applyRenderStyle(style) {
+            if (!['realistic','clay'].includes(style)) return;
+            activeRenderStyle = style;
             document.querySelectorAll('.style-btn').forEach(b => b.classList.toggle('active', b.dataset.style === style));
-            edgeLines.forEach(l => l.parent && l.parent.remove(l));
-            edgeLines = [];
             if (!currentModel) return;
             currentModel.traverse(child => {
                 if (!child.isMesh) return;
-                if (style === 'realistic') {
-                    const orig = originalMaterials.get(child.uuid);
-                    if (orig) child.material = orig;
-                } else if (style === 'clay') {
-                    child.material = new THREE.MeshStandardMaterial({ color: 0xEAE5DC, roughness: 0.94, metalness: 0.0 });
-                } else if (style === 'xray') {
-                    child.material = new THREE.MeshBasicMaterial({ color: 0xA68A64, transparent: true, opacity: 0.16, wireframe: false, depthWrite: false });
-                    const edges = new THREE.EdgesGeometry(child.geometry, 28);
-                    const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x2A2724, transparent: true, opacity: 0.35 }));
-                    child.add(line);
-                    edgeLines.push(line);
-                } else if (style === 'edges') {
-                    child.material = new THREE.MeshStandardMaterial({ color: 0xFAF8F5, roughness: 0.95 });
-                    const edges = new THREE.EdgesGeometry(child.geometry, 25);
-                    const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x2A2724, transparent: true, opacity: 0.55 }));
-                    child.add(line);
-                    edgeLines.push(line);
-                }
+                const orig = originalMaterials.get(child.uuid);
+                if (style === 'realistic') { if (orig) child.material = orig; }
+                else child.material = Array.isArray(orig) ? orig.map(() => clayMaterial) : clayMaterial;
             });
         }
 
@@ -1030,7 +1015,7 @@
             showToast(`Cargando ${file.name}...`);
 
             const onDone = (obj) => {
-                if (currentModel) { clearMeasurements(); scene.remove(currentModel); const resources = new Set(); currentModel.traverse(o => { if(o.geometry) resources.add(o.geometry); for(const m of [].concat(o.material || [],originalMaterials.get(o.uuid)||[])) { resources.add(m); for(const value of Object.values(m)) if(value?.isTexture) resources.add(value); }}); resources.forEach(r=>r.dispose?.()); }
+                if (currentModel) { clearMeasurements(); scene.remove(currentModel); const resources = new Set(); currentModel.traverse(o => { if(o.geometry) resources.add(o.geometry); for(const m of [].concat(o.material || [],originalMaterials.get(o.uuid)||[])) { if(m===clayMaterial) continue; resources.add(m); for(const value of Object.values(m)) if(value?.isTexture) resources.add(value); }}); resources.forEach(r=>r.dispose?.()); }
                 originalMaterials.clear();
                 edgeLines = [];
 
@@ -1061,6 +1046,7 @@
                 document.getElementById('toggle-roof').disabled=true; document.getElementById('slider-explode').disabled=true;
                 houseLevels = { PB: null, PA: null, Cubierta: null };
                 scene.add(obj);
+                applyRenderStyle(activeRenderStyle);
                 document.getElementById('model-name').textContent = file.name;
                 document.getElementById('upload-model').hidden = true;
                 setCameraPreset('persp-ext');
