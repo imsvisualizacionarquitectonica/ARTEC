@@ -809,6 +809,17 @@
         }
 
         function setCameraPreset(name) {
+            if (currentModel && ['persp-ext','axon','plan','reset'].includes(name)) {
+                const b = new THREE.Box3().setFromObject(currentModel), c = b.getCenter(new THREE.Vector3()), size = b.getSize(new THREE.Vector3());
+                const d = Math.max(size.x,size.y,size.z,1);
+                const fov = THREE.MathUtils.degToRad(perspCamera.fov);
+                const dist = d / Math.tan(fov/2) * Math.max(1,1/perspCamera.aspect);
+                perspCamera.far = Math.max(1000,dist*10); perspCamera.updateProjectionMatrix();
+                controls.maxDistance = Math.max(100,dist*4);
+                const offset = name === 'plan' ? new THREE.Vector3(0,dist,0.001) : new THREE.Vector3(dist*.75,dist*(name==='axon'?.8:.45),dist*.75);
+                animateCameraTo(c.clone().add(offset),c); return;
+            }
+            if (currentModel && name === 'persp-int') { showToast('Selecciona una posición interior mediante navegación manual; cámaras de estancia pendientes de calibración.'); return; }
             switch (name) {
                 case 'persp-ext': animateCameraTo(defaultCamPos, defaultTarget); break;
                 case 'persp-int': animateCameraTo(new THREE.Vector3(-4.8, 1.8, 3.2), new THREE.Vector3(0.5, 1.6, -1.5)); break;
@@ -1025,12 +1036,12 @@
                 const center = box.getCenter(new THREE.Vector3());
                 const size = box.getSize(new THREE.Vector3());
                 const maxDim = Math.max(size.x, size.y, size.z) || 1;
-                const scale = 14 / maxDim;
+                const scale = ext === 'obj' ? 14 / maxDim : 1; // glTF uses metres
                 obj.scale.setScalar(scale);
 
                 const scaledBox = new THREE.Box3().setFromObject(obj);
                 const scaledCenter = scaledBox.getCenter(new THREE.Vector3());
-                obj.position.set(-scaledCenter.x, -scaledBox.min.y, -scaledCenter.z);
+                obj.position.add(new THREE.Vector3(-scaledCenter.x, -scaledBox.min.y, -scaledCenter.z));
 
                 obj.traverse(c => {
                     if (c.isMesh) {
@@ -1045,7 +1056,7 @@
                 scene.add(obj);
                 document.getElementById('model-name').textContent = file.name;
                 document.getElementById('upload-model').textContent = '↑ Cambiar modelo 3D';
-                animateCameraTo(defaultCamPos, defaultTarget);
+                setCameraPreset('persp-ext');
                 URL.revokeObjectURL(url);
                 showToast('Modelo cargado con éxito');
                 applyCoordinatedPlan();
