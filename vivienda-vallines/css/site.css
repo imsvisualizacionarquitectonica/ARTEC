@@ -733,3 +733,8 @@ h3:not(.sub-hd) { color: var(--acento-osc); }
 .m3d-gl.medir {cursor:crosshair;}
 .m3d-dot {position:absolute;width:13px;height:13px;transform:translate(-50%,-50%);border-radius:50%;background:#a84422;border:2px solid white;box-shadow:0 0 0 1px #63351e;pointer-events:none;z-index:2;}
 @media(max-width:760px){.m3d-explore{grid-template-columns:1fr}.m3d-panel{padding:14px}.m3d-adjust input[type=range]{width:120px}.cap-acordeon>summary{gap:12px}.m3d-lienzo{min-height:270px;aspect-ratio:4/3;}}
+
+.m3d-lienzo.m3d-fallback{background:linear-gradient(0deg,rgba(0,0,0,.62),rgba(0,0,0,.12)),url("../img/reforma/exterior-general.webp") center/cover no-repeat;}
+.m3d-fallback .m3d-vacio{justify-content:flex-end;padding:28px;gap:8px;}
+.m3d-fallback .m3d-vacio svg{display:none;}
+.m3d-fallback .m3d-vacio p{color:white!important;}
