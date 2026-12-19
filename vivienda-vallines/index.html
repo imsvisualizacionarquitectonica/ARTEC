@@ -165,7 +165,7 @@
 <section id="modelo-3d" class="m3d">
   <header class="m3d-hd">
     <div><h2>Modelo 3D interactivo</h2></div>
-    <p class="t">Explora la propuesta por estancias, cambia la iluminación, mide distancias y compara los planos del estado actual con la reforma.</p>
+    <p class="t">Selecciona las estancias directamente sobre la planta en corte y explóralas en axonometría, sección o desde el interior. Compara superficies, cambia la iluminación y consulta los planos.</p>
   </header>
   <details class="m3d-ayuda"><summary>Cómo usar el visor</summary>
     
@@ -174,7 +174,8 @@
       <li><b>Acercar y alejar:</b> rueda del ratón o pellizco con dos dedos.</li>
       <li><b>Desplazar:</b> arrastra con el botón derecho o con dos dedos.</li>
       <li><b>Puntos de vista y estancias:</b> los botones de la fila superior colocan la cámara fuera de la casa o a la altura de los ojos en cada estancia; desde ahí puedes mirar a tu alrededor arrastrando.</li>
-      <li><b>Planta en corte:</b> quita la cubierta para ver el interior desde arriba.</li>
+      <li><b>Planta interactiva:</b> selecciona una estancia para ver su superficie, ampliarla en axonometría o sección y entrar a una vista 360° del modelo.</li>
+      <li><b>Vista 360°:</b> arrastra para girar la mirada desde un punto fijo. Las vistas se generan desde el 3D, no son fotografías panorámicas.</li>
       <li><b>Recorridos:</b> pulsa uno para ver la casa en movimiento. Arrastra o pulsa Esc para tomar el control.</li>
     </ul>
   </details>
@@ -190,7 +191,7 @@
     </div>
     <div class="m3d-ctrl" aria-label="Controles del visor 3D">
       <div class="seg" role="group" aria-label="Punto de vista">
-        <button disabled data-vista="sureste" aria-pressed="true">Sureste</button><button disabled data-vista="suroeste" aria-pressed="false">Suroeste</button><button disabled data-vista="noroeste" aria-pressed="false">Noroeste</button><button disabled data-vista="planta" aria-pressed="false">Planta</button><button disabled data-vista="corte" aria-pressed="false">Planta en corte</button>
+        <button disabled data-vista="sureste" aria-pressed="true">Sureste</button><button disabled data-vista="suroeste" aria-pressed="false">Suroeste</button><button disabled data-vista="noroeste" aria-pressed="false">Noroeste</button><button disabled data-vista="planta" aria-pressed="false">Planta</button><button disabled data-vista="corte" aria-pressed="false">Planta interactiva</button>
       </div>
       <div class="seg" role="group" aria-label="Vistas de estancias">
         <button disabled data-punto="salon" aria-pressed="false">Salón</button><button disabled data-punto="comedor" aria-pressed="false">Comedor</button><button disabled data-punto="cocina" aria-pressed="false">Cocina</button><button disabled data-punto="oeste" aria-pressed="false">Ala oeste</button><button disabled data-punto="porche" aria-pressed="false">Porche</button><button disabled data-punto="terraza" aria-pressed="false">Terraza este</button>
@@ -218,7 +219,10 @@
   </div>
   <p id="m3d-status" class="nota" role="status">Cargando herramientas del modelo…</p>
   <div class="m3d-explore">
-    <div><h3>Explorar espacios</h3><label for="m3d-room">Estancia o zona</label><select id="m3d-room"></select><div id="m3d-room-info" aria-live="polite"></div><div class="m3d-tools"><button type="button" id="m3d-go" disabled>Ver en 3D</button><button type="button" id="m3d-room-plan" data-abrir="B" data-archivo="261216_vallines_PROPUESTA.pdf" data-pagina="2" data-titulo="Propuesta · Planta baja">Ver plano</button><a class="btn" href="#imagenes">Ver renders</a></div></div>
+    <div><h3>Explorar espacios</h3><label for="m3d-room">Estancia o zona</label><select id="m3d-room"></select><div id="m3d-room-info" aria-live="polite"></div>
+      <div class="m3d-room-map" id="m3d-room-map"><img src="img/comparativa/cmp-prop.png" alt="Planta de la propuesta · selecciona una estancia" loading="lazy"><svg viewBox="0 0 2190 1170" aria-label="Estancias interactivas de Vallines" role="group"></svg></div>
+      <p class="nota m3d-room-note">Selecciona una estancia en el plano o en el modelo. Los contornos son orientativos y las superficies proceden de los planos de propuesta.</p>
+      <div class="m3d-tools"><button type="button" id="m3d-go" disabled>Ver en 3D</button><button type="button" id="m3d-room-plan" data-abrir="B" data-archivo="261216_vallines_PROPUESTA.pdf" data-pagina="2" data-titulo="Propuesta · Planta baja">Ver plano</button><a class="btn" href="#imagenes">Ver renders</a><a class="btn" id="m3d-room-render" hidden target="_blank" rel="noopener">Imagen de la estancia</a></div></div>
     <div><h3>Comparar antes y después</h3><p class="nota">Plantas y alzados a la misma escala. El modelo interactivo representa únicamente la propuesta.</p><label for="m3d-cmp-view">Vista</label><select id="m3d-cmp-view"><option value="planta">Planta baja</option><option value="sur">Alzado sur</option><option value="este">Alzado este</option></select><div class="m3d-compare"><img id="m3d-before" alt="Estado actual"><img id="m3d-after" alt="Propuesta"></div><div class="m3d-compare-label"><span>Propuesta</span><span>Estado actual</span></div><input id="m3d-cmp" type="range" min="0" max="100" value="50" aria-label="Superponer propuesta y estado actual"></div>
   </div>
 </div>
@@ -481,5 +485,6 @@
 <script src="js/app.js"></script>
 <script src="js/vendor/visor3d.min.js" defer></script>
 <script src="js/visor-vallines.js" defer></script>
+<script src="js/estancias-vallines.js" defer></script>
 </body>
 </html>

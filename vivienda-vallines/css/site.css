@@ -738,3 +738,39 @@ h3:not(.sub-hd) { color: var(--acento-osc); }
 .m3d-fallback .m3d-vacio{justify-content:flex-end;padding:28px;gap:8px;}
 .m3d-fallback .m3d-vacio svg{display:none;}
 .m3d-fallback .m3d-vacio p{color:white!important;}
+
+/* Vallines · selección espacial sobre el modelo y sobre la planta */
+.m3d-room-map{position:relative;width:100%;margin:12px 0 0;background:#fff;border-radius:10px;overflow:hidden;border:1px solid rgba(0,0,0,.1);isolation:isolate;}
+.m3d-room-map img{display:block;width:100%;height:auto;}
+.m3d-room-map svg{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.m3d-room-map polygon{fill:#b18461;fill-opacity:.14;stroke:#8b664a;stroke-width:1.6;stroke-opacity:.6;cursor:pointer;transition:fill-opacity .15s,stroke .15s;}
+.m3d-room-map polygon:hover,.m3d-room-map polygon:focus-visible{fill-opacity:.36;stroke-width:3;stroke-opacity:1;outline:none;}
+.m3d-room-map polygon.sel{fill:#a9764e;fill-opacity:.38;stroke:#78543a;stroke-opacity:1;stroke-width:3;}
+.m3d-room-note{margin:8px 0 14px;}
+#m3d-room-render[hidden]{display:none!important;}
+.vl-room-ui{position:absolute;inset:0;pointer-events:none;z-index:7;color:#292724;font:inherit;}
+.vl-room-ui [hidden]{display:none!important;}
+.vl-room-top,.vl-room-zoom,.vl-room-card,.vl-room-tip{position:absolute;border:1px solid rgba(255,255,255,.55);box-shadow:0 6px 24px rgba(0,0,0,.12);background:rgba(252,250,246,.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:11px;}
+.vl-room-top{left:16px;top:16px;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 13px;font-size:13px;font-weight:500;pointer-events:auto;}
+.vl-room-ui button,.vl-room-ui a{font:inherit;font-size:13px;font-weight:500;line-height:1.2;color:#39352e;background:#fff;border:1px solid rgba(0,0,0,.13);padding:9px 12px;border-radius:7px;cursor:pointer;pointer-events:auto;text-decoration:none;}
+.vl-room-ui button:hover,.vl-room-ui a:hover{background:#e8e0d4;}
+.vl-room-ui button[aria-pressed=true]{background:#39352e;color:#fff;border-color:#39352e;}
+.vl-room-zoom{right:16px;top:16px;display:flex;flex-direction:column;gap:4px;padding:5px;pointer-events:auto;}
+.vl-room-zoom button{font-size:21px;line-height:1;width:40px;height:40px;padding:0;}
+.vl-room-tip{padding:7px 10px;font-size:12px;font-weight:600;white-space:nowrap;z-index:2;pointer-events:none;}
+.vl-room-pins{position:absolute;inset:0;pointer-events:none;}
+.vl-room-pin{position:absolute;transform:translate(-50%,-50%);border-radius:50%!important;padding:0!important;width:36px;height:36px;background:#fff!important;font-size:11px!important;color:#684c33!important;box-shadow:0 2px 8px rgba(0,0,0,.25);border:1px solid #aa8d70!important;}
+.vl-room-pin:hover{background:#a27f5d!important;color:#fff!important;}
+.vl-room-card{bottom:16px;left:16px;width:min(440px,calc(100% - 32px));padding:15px;pointer-events:auto;z-index:3;}
+.vl-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.vl-card-head strong{font-size:21px;font-weight:500;}
+.vl-card-head button{font-size:22px;padding:4px 10px;}
+.vl-area{font-size:15px;margin:6px 0 11px;color:#686056;font-variant-numeric:tabular-nums;}
+.vl-room-actions,.vl-room-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.vl-room-actions button{flex:1 1 36%;}
+.vl-room-links button,.vl-room-links a{font-size:12px;padding:7px 10px;}
+.vl-room-hint{margin:8px 0 0;color:#625b53;font-size:12px;line-height:1.35;}
+.m3d-gl.vl-look{cursor:grab!important;touch-action:none;}
+.m3d-gl.vl-look:active{cursor:grabbing!important;}
+.m3d-marco:fullscreen .vl-room-card{bottom:min(165px,27vh);}
+@media(max-width:680px){.vl-room-top{top:8px;left:8px;gap:6px;font-size:11px;padding:6px;max-width:calc(100% - 60px);}.vl-room-top button{font-size:11px;padding:6px 8px;}.vl-room-zoom{right:8px;top:8px;}.vl-room-zoom button{width:32px;height:32px;}.vl-room-card{bottom:7px;left:7px;width:calc(100% - 14px);padding:9px;}.vl-card-head strong{font-size:17px;}.vl-area{font-size:12px;margin:3px 0;}.vl-room-actions button{font-size:11px;padding:6px;flex:1 1 20%;}.vl-room-links{margin-top:5px;}.vl-room-links button,.vl-room-links a{padding:5px 7px;font-size:11px;}.vl-room-hint{display:none;}.vl-room-pin{width:26px;height:26px;font-size:9px!important;}.m3d-lienzo:has(.vl-room-card:not([hidden])){min-height:360px;}}
