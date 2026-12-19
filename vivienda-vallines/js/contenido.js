@@ -30,8 +30,7 @@ window.CONTENIDO = {
   },
 
   variante: [
-    { src: "img/reforma/porche.webp", titulo: "Porche de obra con cubierta de teja y zona de estar" },
-    { src: "img/modelo-2026-12-16/porche.webp", titulo: "Porche sur en el modelo 3D del 16.12.2026" }
+    { src: "img/reforma/porche.webp", titulo: "Porche de obra con cubierta de teja y zona de estar" }
   ],
 
   /* Series de imágenes (maquetación tomada de la web de referencia: una imagen a sangre y filas de dos) */
@@ -45,16 +44,6 @@ window.CONTENIDO = {
     { id: "interiores", titulo: "Interiores", nota: "Estar y comedor bajo la cubierta de madera vista. Imágenes orientativas.", imagenes: [
       { src: "img/reforma/estar-ambientado.webp", titulo: "Estar y comedor, ambientado" },
       { src: "img/reforma/estar.webp", titulo: "Estar y comedor sin decorar" }
-    ]},
-    { id: "capturas", titulo: "Modelo 3D", nota: "Capturas del modelo del 16.12.2026, en maqueta blanca, con la cámara a 1,50 m y las verticales corregidas.", imagenes: [
-      { src: "img/modelo-2026-12-16/sureste.webp", titulo: "Vista aérea desde el sureste" },
-      { src: "img/modelo-2026-12-16/suroeste.webp", titulo: "Vista aérea desde el suroeste" },
-      { src: "img/modelo-2026-12-16/porche.webp", titulo: "Porche sur" },
-      { src: "img/modelo-2026-12-16/terraza.webp", titulo: "Bajo el porche, hacia el estar" },
-      { src: "img/modelo-2026-12-16/cocina.webp", titulo: "Cocina" },
-      { src: "img/modelo-2026-12-16/salon.webp", titulo: "Salón hacia el comedor" },
-      { src: "img/modelo-2026-12-16/comedor.webp", titulo: "Estar ampliado hacia el este" },
-      { src: "img/modelo-2026-12-16/corte.webp", titulo: "Planta en corte a 1,50 m" }
     ]}
   ],
 

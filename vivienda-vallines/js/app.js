@@ -160,6 +160,7 @@ const posDesde = e => { const r = sl.getBoundingClientRect(); ponerPos((e.client
 sl.addEventListener('pointerdown', e => { arrastre = true; sl.setPointerCapture(e.pointerId); posDesde(e); });
 sl.addEventListener('pointermove', e => { if (arrastre) posDesde(e); });
 sl.addEventListener('pointerup', () => { arrastre = false; });
+sl.addEventListener('pointercancel', () => { arrastre = false; });
 ponerVista('planta'); ponerPos(50);
 
 /* ---------- listas de planos ---------- */
@@ -188,8 +189,8 @@ const manifiesto = async () => paginas || (paginas = await (await fetch('planos-
 const svgPagina = (paq, archivo, n) => `planos-svg/${paq}_${stemDe(archivo)}.p${n}.svg`;
 function ponerTam() {
   if (!base) return;
-  if (ajustada) escala = Math.min((lienzo.clientWidth - 32) / base[0], (lienzo.clientHeight - 32) / base[1]);
-  img.style.width = Math.floor(base[0] * escala) + 'px'; img.style.height = Math.floor(base[1] * escala) + 'px';
+  if (ajustada) escala = Math.max(0.05, Math.min((lienzo.clientWidth - 32) / base[0], (lienzo.clientHeight - parseFloat(getComputedStyle(lienzo).paddingTop) - 64) / base[1]));
+  img.style.width = Math.floor(base[0] * escala) + 'px'; img.style.height = 'auto';
   $('.v-zoom', V).textContent = Math.round(escala * 100) + ' %';
 }
 async function pintar() {

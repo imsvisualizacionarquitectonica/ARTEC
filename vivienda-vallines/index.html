@@ -30,9 +30,10 @@
   <nav id="menu" class="menu" aria-label="Secciones">
     <a href="#vistazo">La reforma</a>
     <a href="#comparativa">Comparativa</a>
+    <a href="#modelo-3d">Modelo 3D</a>
+    <a href="#proyecto">El proyecto</a>
     <a href="#estado-actual">Estado actual</a>
     <a href="#propuesta">Propuesta</a>
-    <a href="#modelo-3d">Modelo 3D</a>
     <a href="#planos">Planos</a>
     <a href="#superficies">Superficies</a>
   </nav>
@@ -68,13 +69,14 @@
     <ol class="ix-lista">
       <li><a class="ix-fila" href="#vistazo" data-img="img/reforma/exterior-general-800.webp" data-fit="contain"><span class="ix-n"></span><span class="ix-t">La reforma de un vistazo</span><span class="ix-d">Fases, superficies y opciones</span></a></li>
       <li><a class="ix-fila" href="#comparativa" data-img="img/comparativa/cmp-sur-p.png" data-fit="contain"><span class="ix-n">01</span><span class="ix-t">Antes y después</span><span class="ix-d">Plantas y alzados comparados</span></a></li>
+      <li><a class="ix-fila" href="#modelo-3d" data-img="img/modelo-2026-12-16/sureste.webp" data-fit="contain"><span class="ix-n"></span><span class="ix-t">Modelo 3D</span><span class="ix-d">Recorridos por el salón, la cocina y el porche</span></a></li>
       <li><a class="ix-fila" href="#proyecto" data-img="img/modelo-2026-12-16/sureste.webp" data-fit="contain"><span class="ix-n">02</span><span class="ix-t">El proyecto</span><span class="ix-d">Objetivos y alcance</span></a></li>
       <li><a class="ix-fila" href="#estado-actual" data-img="img/fotos/exterior-porche-640.webp"><span class="ix-n">03</span><span class="ix-t">Estado actual</span><span class="ix-d">Parcela, construcción y estancias</span></a></li>
-      <li><a class="ix-fila" href="#propuesta" data-img="img/reforma/porche-800.webp"><span class="ix-n">04</span><span class="ix-t">Propuesta de reforma</span><span class="ix-d">Estrategia, cambios y nueva distribución</span></a>
+      <li><a class="ix-fila" href="#propuesta" data-img="img/reforma/porche-800.webp"><span class="ix-n">04</span><span class="ix-t">Propuesta de reforma</span><span class="ix-d">Estrategia y nueva distribución</span></a>
         <p class="ix-sub"><a href="#variante-porche">Porche sur</a><a href="#imagenes">Imágenes de la propuesta</a></p></li>
-      <li><a class="ix-fila" href="#modelo-3d" data-img="img/modelo-2026-12-16/sureste.webp" data-fit="contain"><span class="ix-n">05</span><span class="ix-t">Modelo 3D</span><span class="ix-d">Recorridos por el salón, la cocina y el porche</span></a></li>
-      <li><a class="ix-fila" href="#planos" data-img="img/miniaturas/B7_p2.jpg" data-fit="contain"><span class="ix-n">06</span><span class="ix-t">Documentación gráfica</span><span class="ix-d">Planos del estado actual y de la propuesta</span></a></li>
-      <li><a class="ix-fila" href="#superficies" data-img="img/miniaturas/B7_p3.jpg" data-fit="contain"><span class="ix-n">07</span><span class="ix-t">Superficies y aspectos por definir</span><span class="ix-d">Cuadro comparativo</span></a></li>
+
+      <li><a class="ix-fila" href="#planos" data-img="img/miniaturas/B7_p2.jpg" data-fit="contain"><span class="ix-n">05</span><span class="ix-t">Documentación gráfica</span><span class="ix-d">Planos del estado actual y de la propuesta</span></a></li>
+      <li><a class="ix-fila" href="#superficies" data-img="img/miniaturas/B7_p3.jpg" data-fit="contain"><span class="ix-n">06</span><span class="ix-t">Superficies y aspectos por definir</span><span class="ix-d">Cuadro comparativo</span></a></li>
     </ol>
     <figure class="ix-vista" aria-hidden="true"><img alt="" src="img/reforma/exterior-general-800.webp"></figure>
   </div>
@@ -160,9 +162,72 @@
   </div>
 </section>
 
-<!-- 01 PROYECTO -->
+<section id="modelo-3d" class="m3d">
+  <header class="m3d-hd">
+    <div><h2>Modelo 3D interactivo</h2></div>
+    <p class="t">Explora la propuesta por estancias, cambia la iluminación, mide distancias y compara los planos del estado actual con la reforma.</p>
+  </header>
+  <details class="m3d-ayuda"><summary>Cómo usar el visor</summary>
+    
+    <ul>
+      <li><b>Girar:</b> arrastra con el ratón o con un dedo.</li>
+      <li><b>Acercar y alejar:</b> rueda del ratón o pellizco con dos dedos.</li>
+      <li><b>Desplazar:</b> arrastra con el botón derecho o con dos dedos.</li>
+      <li><b>Puntos de vista y estancias:</b> los botones de la fila superior colocan la cámara fuera de la casa o a la altura de los ojos en cada estancia; desde ahí puedes mirar a tu alrededor arrastrando.</li>
+      <li><b>Planta en corte:</b> quita la cubierta para ver el interior desde arriba.</li>
+      <li><b>Recorridos:</b> pulsa uno para ver la casa en movimiento. Arrastra o pulsa Esc para tomar el control.</li>
+    </ul>
+  </details>
+  <div class="m3d-marco" id="visor3d" data-estado="pendiente"
+       data-modelo="" data-modelo-js="modelo/vallines-casa.js" data-origen="5.4256,-0.3932" data-norte="0" data-escala="1" data-eje-z="no" data-materiales="si"
+       >
+    <div class="m3d-lienzo" id="visor3d-lienzo">
+      <div class="m3d-vacio">
+        <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M10 50 L60 18 L110 50 M22 42 V80 H98 V42" /><path d="M10 80 H110" /></svg>
+        <p>Maqueta 3D</p>
+        <p class="c">Cargando el modelo…</p>
+      </div>
+    </div>
+    <div class="m3d-ctrl" aria-label="Controles del visor 3D">
+      <div class="seg" role="group" aria-label="Punto de vista">
+        <button disabled data-vista="sureste" aria-pressed="true">Sureste</button><button disabled data-vista="suroeste" aria-pressed="false">Suroeste</button><button disabled data-vista="noroeste" aria-pressed="false">Noroeste</button><button disabled data-vista="planta" aria-pressed="false">Planta</button><button disabled data-vista="corte" aria-pressed="false">Planta en corte</button>
+      </div>
+      <div class="seg" role="group" aria-label="Vistas de estancias">
+        <button disabled data-punto="salon" aria-pressed="false">Salón</button><button disabled data-punto="comedor" aria-pressed="false">Comedor</button><button disabled data-punto="cocina" aria-pressed="false">Cocina</button><button disabled data-punto="oeste" aria-pressed="false">Ala oeste</button><button disabled data-punto="porche" aria-pressed="false">Porche</button><button disabled data-punto="terraza" aria-pressed="false">Terraza este</button>
+      </div>
+      <div class="seg" role="group" aria-label="Recorridos guiados">
+        <button disabled data-recorrido="salon" aria-pressed="false">Salón</button><button disabled data-recorrido="cocina" aria-pressed="false">Cocina</button><button disabled data-recorrido="porche" aria-pressed="false">Porche exterior</button><button disabled data-recorrido="interior" aria-pressed="false">Interior completo</button><button disabled data-recorrido="exterior" aria-pressed="false">Vuelo exterior</button>
+      </div>
+      <button disabled class="m3d-full">Pantalla completa</button>
+    </div>
+  </div>
+<div class="m3d-panel" id="m3d-panel">
+  <div class="m3d-tools" role="group" aria-label="Herramientas del modelo">
+    <button type="button" data-tool="reset" disabled>Restablecer</button>
+    <button type="button" data-tool="orbit" aria-pressed="false" disabled>Giro automático</button>
+    <button type="button" data-tool="clay" aria-pressed="false" disabled>Maqueta blanca</button>
+    <button type="button" data-tool="walk" aria-pressed="false" disabled>Recorrido libre (WASD)</button>
+    <button type="button" data-tool="measure" aria-pressed="false" disabled>Medir distancia</button>
+    <button type="button" data-tool="clear" disabled>Limpiar medida</button>
+    <button type="button" data-tool="capture" disabled>Capturar vista</button>
+  </div>
+  <div class="m3d-tools m3d-adjust">
+    <label>Iluminación <select id="m3d-sol" disabled><option value="manana">Mañana</option><option value="mediodia">Mediodía</option><option value="tarde">Tarde</option></select></label>
+    <label>Altura de corte <input id="m3d-corte" type="range" min="0.5" max="4" step="0.1" value="1.5" disabled> <output id="m3d-corte-val">1,5 m</output></label>
+    <label>Campo visual <input type="range" id="m3d-fov" min="25" max="75" value="32" disabled></label>
+  </div>
+  <p id="m3d-status" class="nota" role="status">Cargando herramientas del modelo…</p>
+  <div class="m3d-explore">
+    <div><h3>Explorar espacios</h3><label for="m3d-room">Estancia o zona</label><select id="m3d-room"></select><div id="m3d-room-info" aria-live="polite"></div><div class="m3d-tools"><button type="button" id="m3d-go" disabled>Ver en 3D</button><button type="button" id="m3d-room-plan" data-abrir="B" data-archivo="261216_vallines_PROPUESTA.pdf" data-pagina="2" data-titulo="Propuesta · Planta baja">Ver plano</button><a class="btn" href="#imagenes">Ver renders</a></div></div>
+    <div><h3>Comparar antes y después</h3><p class="nota">Plantas y alzados a la misma escala. El modelo interactivo representa únicamente la propuesta.</p><label for="m3d-cmp-view">Vista</label><select id="m3d-cmp-view"><option value="planta">Planta baja</option><option value="sur">Alzado sur</option><option value="este">Alzado este</option></select><div class="m3d-compare"><img id="m3d-before" alt="Estado actual"><img id="m3d-after" alt="Propuesta"></div><div class="m3d-compare-label"><span>Propuesta</span><span>Estado actual</span></div><input id="m3d-cmp" type="range" min="0" max="100" value="50" aria-label="Superponer propuesta y estado actual"></div>
+  </div>
+</div>
+  <p class="m3d-nota">El modelo incluye la envolvente, la estructura, las carpinterías, el mobiliario y parte de las instalaciones. Permite alternar los colores del modelo y una maqueta blanca; no representa acabados definitivos. La teja, el mobiliario y las carpinterías están simplificados para que el modelo cargue con fluidez.</p>
+</section>
+
+<!-- 02 PROYECTO -->
 <section id="proyecto" class="sec">
-  <header class="cap-hd rv"><p class="n">02</p><h2>El proyecto</h2></header>
+  <details class="cap-acordeon"><summary><span class="n">02</span><h2>El proyecto</h2><span class="acordeon-ind" aria-hidden="true"></span></summary>
   <div class="g">
     <div class="g-7">
       <p class="entrada rv">Una vivienda de una planta, terminada en 2021, que crece por sus dos extremos y se abre al jardín. La propuesta ordena la casa en dos zonas, noche al oeste y día al este, sin añadir plantas.</p>
@@ -194,14 +259,14 @@
       <p class="nota">Superficies del plano de la propuesta del 16.12.2026.</p>
     </div>
   </div>
-</section>
+</details></section>
 
 <!-- 02 ESTADO ACTUAL -->
 <section id="estado-actual" class="capitulo">
+  <details class="cap-acordeon"><summary><span class="n">03</span><h2>Estado actual</h2><span class="acordeon-ind" aria-hidden="true"></span></summary>
   <div class="cap-abre">
     <div class="ca-txt rv">
-      <p class="n">03</p>
-      <h2>Estado actual</h2>
+      
       <p class="entrada">Vivienda unifamiliar aislada de una planta, con licencia de primera ocupación de octubre de 2021. Dormitorios y baños al oeste; salón, cocina y porche abierto al este.</p>
     </div>
     <figure class="ca-img"><picture><source type="image/webp" srcset="img/fotos/exterior-porche-640.webp 640w, img/fotos/exterior-porche.webp 735w" sizes="(max-width: 1000px) 100vw, 40vw"><img src="img/fotos/exterior-porche.jpg" alt="Porche y terraza de la vivienda actual vistos desde el jardín" loading="lazy"></picture><figcaption class="etq">Porche y terraza · estado actual</figcaption></figure>
@@ -247,17 +312,16 @@
     <h3 class="sub-hd rv">Los espacios</h3>
     <div class="galeria rv" id="galeria-actual"></div>
   </div>
-</section>
+</details></section>
 
 <!-- 03 PROPUESTA -->
 <section id="propuesta" class="capitulo">
-  <div class="cap-abre invertido">
+  <div class="cap-abre solo-texto">
     <div class="ca-txt rv">
       <p class="n">04</p>
       <h2>Propuesta de reforma</h2>
       <p class="entrada">La casa crece por sus dos extremos. Al oeste, la zona de noche; al este, la cocina y el estar ampliados. Un porche nuevo de obra, con cubierta de teja, se abre al sur.</p>
     </div>
-    <figure class="ca-img foto"><img src="img/modelo-2026-12-16/sureste.webp" alt="Modelo 3D de la propuesta visto desde el sureste" loading="lazy"><figcaption class="etq">Modelo 3D · vista desde el sureste</figcaption></figure>
   </div>
 
   <div class="sec sec-sin">
@@ -288,28 +352,6 @@
       </figure>
     </div>
 
-    <h3 class="sub-hd rv">Qué cambia</h3>
-    <div class="cambios">
-      <div class="rv"><p class="lbl">Se conserva</p><ul class="lista">
-        <li>Núcleo central de la casa y su cubierta.</li>
-        <li>Baños I y II.</li>
-        <li>Dormitorio III.</li>
-        <li>Entrada en la fachada sur y cocina en el lado norte.</li></ul></div>
-      <div class="rv"><p class="lbl">Se modifica</p><ul class="lista">
-        <li>Salón comedor: de 27,60 a 27,24 m², con una ampliación al este de 10,68 m².</li>
-        <li>Cocina: de 7,81 a 8,81 m², más 1,98 m² de ampliación.</li>
-        <li>Dormitorio I: de 13,11 a 9,55 m². Dormitorio II: de 10,33 a 11,16 m². Dormitorio III: de 14,97 a 14,36 m².</li>
-        <li>Distribuidor: de 7,58 a 11,28 m². Hall: de 1,44 a 1,06 m².</li></ul></div>
-      <div class="rv"><p class="lbl">Se elimina</p><ul class="lista">
-        <li>El porche abierto actual del lado este.</li>
-        <li>La fachada oeste actual, la pared este de la cocina y la del salón.</li>
-        <li>El alcance exacto de las demoliciones se detalla en el apartado «Aspectos por definir».</li></ul></div>
-      <div class="rv"><p class="lbl ac">Se incorpora</p><ul class="lista">
-        <li>Dos dormitorios (9,05 y 10,60 m²) y dos baños (5,50 y 4,64 m²) al oeste.</li>
-        <li>Porche al sur de 28,66 m², de obra con cubierta de teja.</li>
-        <li>Grandes paños acristalados en el espacio de día.</li></ul></div>
-    </div>
-
     <h3 class="sub-hd rv">Nueva distribución</h3>
     <div class="g">
       <div class="g-7 rv"><p class="lbl">Zona de noche · 85,36 m²</p><table class="tabla"><thead><tr><th>Espacio</th><th class="r">m²</th><th class="r">Antes</th></tr></thead><tbody id="tabla-noche"></tbody></table></div>
@@ -330,7 +372,6 @@
       </div>
       <div class="g-8 var-imgs rv">
         <figure><button class="g-item" data-lista="variante" data-i="0" aria-label="Ampliar: Porche de obra con zona de estar"><span class="g-img"><img src="img/reforma/porche-800.webp" alt="Porche de obra con cubierta de teja y zona de estar" loading="lazy"></span></button><figcaption>Porche de obra con zona de estar</figcaption></figure>
-        <figure><button class="g-item" data-lista="variante" data-i="1" aria-label="Ampliar: Porche sur en el modelo 3D"><span class="g-img"><img src="img/modelo-2026-12-16/porche.webp" alt="Porche sur en el modelo 3D del 16.12.2026" loading="lazy"></span></button><figcaption>Porche sur · modelo 3D</figcaption></figure>
       </div>
     </div>
 
@@ -341,52 +382,12 @@
 </section>
 
 <!-- 04 MODELO 3D -->
-<section id="modelo-3d" class="m3d">
-  <header class="m3d-hd">
-    <div><p class="n">05</p><h2>Modelo 3D</h2></div>
-    <p class="t">La propuesta como maqueta blanca. Arrastra para girar y usa la rueda para acercarte. «Planta en corte» abre la casa por encima de las ventanas para ver el interior, y los recorridos guiados te llevan por dentro y por fuera sin tocar nada.</p>
-  </header>
-  <div class="m3d-ayuda">
-    <p class="m3d-ayuda-t">Cómo usar el visor</p>
-    <ul>
-      <li><b>Girar:</b> arrastra con el ratón o con un dedo.</li>
-      <li><b>Acercar y alejar:</b> rueda del ratón o pellizco con dos dedos.</li>
-      <li><b>Desplazar:</b> arrastra con el botón derecho o con dos dedos.</li>
-      <li><b>Puntos de vista y estancias:</b> los botones de la fila superior colocan la cámara fuera de la casa o a la altura de los ojos en cada estancia; desde ahí puedes mirar a tu alrededor arrastrando.</li>
-      <li><b>Planta en corte:</b> quita la cubierta para ver el interior desde arriba.</li>
-      <li><b>Recorridos:</b> pulsa uno para ver la casa en movimiento. Arrastra o pulsa Esc para tomar el control.</li>
-    </ul>
-  </div>
-  <div class="m3d-marco" id="visor3d" data-estado="pendiente"
-       data-modelo="" data-modelo-js="modelo/vallines-casa.js" data-origen="5.4256,-0.3932" data-norte="0" data-escala="1" data-eje-z="no" data-materiales="si"
-       >
-    <div class="m3d-lienzo" id="visor3d-lienzo">
-      <div class="m3d-vacio">
-        <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M10 50 L60 18 L110 50 M22 42 V80 H98 V42" /><path d="M10 80 H110" /></svg>
-        <p>Maqueta 3D</p>
-        <p class="c">Cargando el modelo…</p>
-      </div>
-    </div>
-    <div class="m3d-ctrl" aria-label="Controles del visor 3D">
-      <div class="seg" role="group" aria-label="Punto de vista">
-        <button disabled data-vista="sureste" aria-pressed="true">Sureste</button><button disabled data-vista="suroeste" aria-pressed="false">Suroeste</button><button disabled data-vista="noroeste" aria-pressed="false">Noroeste</button><button disabled data-vista="planta" aria-pressed="false">Planta</button><button disabled data-vista="corte" aria-pressed="false">Planta en corte</button>
-      </div>
-      <div class="seg" role="group" aria-label="Vistas de estancias">
-        <button disabled data-punto="salon" aria-pressed="false">Salón</button><button disabled data-punto="comedor" aria-pressed="false">Comedor</button><button disabled data-punto="cocina" aria-pressed="false">Cocina</button><button disabled data-punto="oeste" aria-pressed="false">Ala oeste</button><button disabled data-punto="porche" aria-pressed="false">Porche</button><button disabled data-punto="terraza" aria-pressed="false">Terraza este</button>
-      </div>
-      <div class="seg" role="group" aria-label="Recorridos guiados">
-        <button disabled data-recorrido="salon" aria-pressed="false">Salón</button><button disabled data-recorrido="cocina" aria-pressed="false">Cocina</button><button disabled data-recorrido="porche" aria-pressed="false">Porche exterior</button><button disabled data-recorrido="interior" aria-pressed="false">Interior completo</button><button disabled data-recorrido="exterior" aria-pressed="false">Vuelo exterior</button>
-      </div>
-      <button disabled class="m3d-full">Pantalla completa</button>
-    </div>
-  </div>
-  <p class="m3d-nota">El modelo incluye la envolvente, la estructura, las carpinterías, el mobiliario y parte de las instalaciones. Se muestra como maqueta blanca, sin materiales ni texturas (el mobiliario, algo más claro) y sin vidrios. La teja, el mobiliario y las carpinterías están simplificados para que el modelo cargue con fluidez.</p>
-</section>
+
 
 
 <!-- 06 PLANOS -->
 <section id="planos" class="sec sec-gris">
-  <header class="cap-hd rv"><p class="n">06</p><h2>Documentación gráfica</h2></header>
+  <header class="cap-hd rv"><p class="n">05</p><h2>Documentación gráfica</h2></header>
   <div class="tabs rv" role="tablist">
     <button role="tab" aria-selected="true" data-paquete="A">Estado actual <i>21</i></button>
     <button role="tab" aria-selected="false" data-paquete="B">Propuesta <i>8</i></button>
@@ -398,7 +399,7 @@
 
 <!-- 07 SUPERFICIES -->
 <section id="superficies" class="sec">
-  <header class="cap-hd rv"><p class="n">07</p><h2>Superficies y aspectos por definir</h2></header>
+  <header class="cap-hd rv"><p class="n">06</p><h2>Superficies y aspectos por definir</h2></header>
   <div class="g">
     <div class="g-6 rv">
       <table class="tabla">
@@ -479,5 +480,6 @@
 <script src="js/contenido.js"></script>
 <script src="js/app.js"></script>
 <script src="js/vendor/visor3d.min.js" defer></script>
+<script src="js/visor-vallines.js" defer></script>
 </body>
 </html>

@@ -680,3 +680,56 @@ h3:not(.sub-hd) { color: var(--acento-osc); }
 .hero .hero-acc a, .hero .hero-acc a:visited { color: #fff; }
 .ca-img.foto::after { display: none; }
 .ca-img.foto figcaption.etq { right: auto; text-transform: none; letter-spacing: 0; font-size: 12.5px; text-shadow: none; color: var(--grafito); }
+
+/* Vallines: compact chapters, undistorted documents and accessible model tools */
+.cap-acordeon {max-width:var(--max); margin:auto;}
+.cap-acordeon > summary {display:flex;align-items:center;gap:clamp(12px,3vw,40px);padding:24px 0;border-block-start:1px solid rgba(0,0,0,.12);cursor:pointer;list-style:none;}
+.cap-acordeon > summary::-webkit-details-marker {display:none;}
+.cap-acordeon > summary h2 {margin:0; font-size:clamp(26px,4vw,48px);line-height:1.15;}
+.cap-acordeon > summary .n {margin:0;}
+.acordeon-ind {margin-left:auto;font-size:30px;font-weight:300;}
+.acordeon-ind::before {content:"+";}
+.cap-acordeon[open] .acordeon-ind::before {content:"−";}
+#proyecto.sec {padding-block:26px;}
+#proyecto .cap-acordeon[open]>summary {margin-bottom:28px;}
+#estado-actual {padding:26px var(--pad);}
+#estado-actual .cap-abre {padding:28px 0;max-width:none;}
+#estado-actual .ca-img {height:min(380px,55vh);aspect-ratio:4/3;}
+#estado-actual .sec-sin {padding:28px 0;}
+.cap-abre.solo-texto {display:block;padding-bottom:0;}
+.cap-abre.solo-texto .ca-txt {max-width:850px;}
+#propuesta .sec-sin {padding-top:48px;}
+.var-imgs {grid-template-columns:1fr!important;}
+.var-imgs figure {max-width:100%;}
+.pl-img {width:100%; min-width:0;}
+.pl-img img {width:100%;height:100%;object-fit:contain;object-position:center;}
+.pl-real,.plano img,.slider img {width:100%;height:auto;object-fit:contain;display:block;}
+.s-top img {width:100%;height:auto;}
+.v-lienzo .v-svg {height:auto;max-height:none;object-fit:contain;flex:none;}
+.m3d-ayuda summary {cursor:pointer;font-weight:600;}
+.m3d-ayuda[open] summary {margin-bottom:12px;}
+.m3d-ayuda ul {grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));}
+.m3d-ctrl {position:static;padding:14px 0;justify-content:flex-start;gap:8px;}
+.m3d-ctrl .seg {flex-wrap:wrap;}
+.m3d-marco:fullscreen .m3d-ctrl {position:absolute;max-height:30vh;overflow:auto;background:rgba(255,255,255,.92);padding:10px;}
+.m3d-panel {max-width:1680px;margin:12px auto 0;padding:20px;border:1px solid rgba(0,0,0,.12);border-radius:14px;background:rgba(255,255,255,.55);}
+.m3d-tools {display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.m3d-tools button,.m3d-panel select,.m3d-tools .btn {padding:9px 13px;border:1px solid rgba(0,0,0,.18);border-radius:8px;background:#fff;color:var(--grafito);font:inherit;font-size:14px;cursor:pointer;min-height:40px;}
+.m3d-tools button[aria-pressed=true] {background:var(--grafito);color:#fff;}
+.m3d-tools button:disabled,.m3d-panel select:disabled {opacity:.5;cursor:not-allowed;}
+.m3d-adjust {margin-top:12px;gap:12px 24px;}
+.m3d-adjust label {display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;}
+.m3d-panel input[type=range] {accent-color:#776651;max-width:100%;}
+.m3d-explore {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;border-top:1px solid rgba(0,0,0,.12);padding-top:18px;margin-top:18px;}
+.m3d-explore h3 {margin:0 0 10px;}
+.m3d-explore select {display:block;width:100%;margin:5px 0 12px;}
+#m3d-room-info {min-height:90px;padding:12px 0;}
+#m3d-room-info p {margin:0 0 8px;}
+.m3d-compare {position:relative;background:white;overflow:hidden;}
+.m3d-compare img {width:100%;height:auto;display:block;}
+#m3d-after {position:absolute;inset:0;clip-path:inset(0 50% 0 0);}
+#m3d-cmp {width:100%;}
+.m3d-compare-label {display:flex;justify-content:space-between;font-size:12px;margin:6px 0;}
+.m3d-gl.medir {cursor:crosshair;}
+.m3d-dot {position:absolute;width:13px;height:13px;transform:translate(-50%,-50%);border-radius:50%;background:#a84422;border:2px solid white;box-shadow:0 0 0 1px #63351e;pointer-events:none;z-index:2;}
+@media(max-width:760px){.m3d-explore{grid-template-columns:1fr}.m3d-panel{padding:14px}.m3d-adjust input[type=range]{width:120px}.cap-acordeon>summary{gap:12px}.m3d-lienzo{min-height:270px;aspect-ratio:4/3;}}
