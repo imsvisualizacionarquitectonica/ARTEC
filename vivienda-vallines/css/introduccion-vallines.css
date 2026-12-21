@@ -29,3 +29,10 @@
 @media (max-width:600px){.s3d-layer-label{top:7px;right:7px;padding:6px 8px;gap:5px;font-size:10px}.s3d-navigation{width:30%}.s3d-hd{gap:6px}}
 @media (max-height:580px) and (orientation:landscape){.vm-home .s3d-sticky{height:calc(100svh - var(--vm-head,56px));padding:10px 16px;gap:7px}.vm-home .s3d-hd h2{font-size:22px!important}.vm-home .s3d-kicker{font-size:10px;margin-bottom:3px}.vm-home .s3d-visual{min-height:100px}.vm-home .s3d-caption span{font-size:11px}.vm-home .s3d-caption strong{font-size:15px}.vm-home .s3d-navigation{gap:2px}}
 @media(prefers-reduced-motion:reduce){.s3d-section{height:auto!important;min-height:0!important}.s3d-sticky{position:relative!important;height:min(100svh,800px);min-height:380px}.s3d-stage,.s3d-poster{transition:none!important}.s3d-navigation{display:none}}
+
+/* Keep the initial heading clear of the fixed navigation, including direct hash links. */
+body:not(.vm-home) #introduccion-3d{scroll-margin-top:100px!important}
+body:not(.vm-home) .s3d-sticky{padding-top:clamp(110px,12vh,142px)}
+body:not(.vm-home) .s3d-static .s3d-sticky{height:100svh;max-height:1050px}
+.vm-home #introduccion-3d{scroll-margin-top:var(--vm-head,62px)!important}
+@media(max-height:570px){body:not(.vm-home) .s3d-sticky{padding-top:90px;gap:8px}.s3d-visual{min-height:110px}}
