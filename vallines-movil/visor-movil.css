@@ -1,0 +1,22 @@
+
+.vm-3d{padding-top:calc(var(--vm-head) + env(safe-area-inset-top));background:var(--vm-bg);font-family:Hanken,system-ui,sans-serif}
+.vm-3d main{max-width:920px;margin:auto}
+.vm-3d .m3d{padding:18px var(--vm-pad) 30px;background:none}
+.vm-3d .m3d-hd{display:block;margin:4px 0 16px}.vm-3d .m3d-hd h1{font-size:clamp(34px,8vw,48px);font-weight:300;color:var(--vm-text);letter-spacing:-.04em;margin-bottom:8px}.vm-3d .m3d-hd p{font-size:14px;color:var(--vm-muted)}
+.vm-3d .m3d-ayuda{border:1px solid var(--vm-line);background:var(--vm-card);border-radius:11px;padding:12px;margin:0 0 12px}.vm-3d .m3d-ayuda summary{min-height:44px;display:flex;align-items:center;font-size:14px}.vm-3d .m3d-ayuda summary::before{content:'＋';margin-right:8px}.vm-3d .m3d-ayuda[open] summary::before{content:'−'}.vm-3d .m3d-ayuda ul{font-size:13px;gap:12px}
+.vm-3d .m3d-lienzo{aspect-ratio:auto;height:clamp(330px,49dvh,520px);border-radius:12px;max-height:none;box-shadow:none;background:#ece9e1;position:relative}
+.vm-3d .m3d-ctrl{padding:8px 0;gap:6px;position:static;display:block}
+.vm-3d .m3d-ctrl .seg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;margin-bottom:6px;scrollbar-width:none;display:flex;box-shadow:none;background:var(--vm-card);border:1px solid var(--vm-line);border-radius:10px;padding:3px;backdrop-filter:none}
+.vm-3d .m3d-ctrl .seg button{white-space:nowrap;min-height:44px;flex-shrink:0;font-size:13px;padding:8px 11px}
+.vm-3d .m3d-full,.vm-3d .vm-expand{min-height:44px;margin:3px 4px 0 0;background:var(--vm-card);border:1px solid var(--vm-line);border-radius:9px;padding:8px 12px;font-size:13px;box-shadow:none}
+.vm-3d .m3d-panel{padding:12px;margin-top:8px;background:var(--vm-card);border-color:var(--vm-line);border-radius:12px}
+.vm-3d .m3d-tools{gap:6px}.vm-3d .m3d-tools button,.vm-3d .m3d-tools .btn,.vm-3d select{min-height:44px;padding:9px 10px;font-size:13px;border-color:var(--vm-line);border-radius:8px}.vm-3d .m3d-tools button[aria-pressed=true]{background:var(--vm-accent)}
+.vm-3d .m3d-adjust{display:grid;grid-template-columns:1fr;gap:9px}.vm-3d .m3d-adjust label{display:flex;align-items:center;justify-content:space-between;font-size:14px}.vm-3d .m3d-adjust input{height:44px;width:48%;max-width:190px}
+.vm-3d .m3d-explore{grid-template-columns:1fr;gap:24px}.vm-3d .m3d-explore h3,.vm-3d .vx-model-tools h3{margin:0 0 10px;font-size:21px;font-weight:500;line-height:1.2}.vm-3d .m3d-room-map{margin-top:8px}.vm-3d .m3d-panel select{width:100%;max-width:100%;font-size:16px}.vm-3d #m3d-cmp{height:44px;width:100%}.vm-3d .m3d-compare img{object-fit:contain}
+.vm-3d .vx-model-tools{padding:18px 0;grid-template-columns:1fr;gap:24px}.vm-3d .vx-model-tools button{min-height:44px}.vm-3d .vx-explode-line input{height:44px}
+.vm-3d .vl-room-card{max-width:calc(100% - 12px);left:6px;right:6px;bottom:6px;padding:8px;max-height:55%;overflow-y:auto}.vm-3d .vl-room-card button,.vm-3d .vl-room-card a{min-height:42px;font-size:12px;padding:5px 8px}.vm-3d .vl-room-actions{display:flex;flex-wrap:wrap;gap:4px}.vm-3d .vl-room-zoom button,.vm-3d .vl-room-top button{min-width:44px;min-height:44px}.vm-3d .vl-room-top{font-size:12px}
+.vm-3d .vm-expanded{position:fixed;inset:0;z-index:90;background:var(--vm-bg);padding:calc(6px + env(safe-area-inset-top)) 6px calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;max-width:100%;overflow:auto}
+.vm-3d .vm-expanded .m3d-lienzo{flex:1;min-height:45dvh;height:auto;max-height:70dvh}.vm-3d .vm-expanded .m3d-ctrl{flex:none}.vm-lock{overflow:hidden}
+.vm-fallback-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px}.vm-fallback-grid a{border:1px solid var(--vm-line);border-radius:10px;overflow:hidden;background:var(--vm-card);font-size:13px}.vm-fallback-grid img{width:100%;aspect-ratio:4/3;object-fit:contain}.vm-fallback-grid span{display:block;padding:8px}
+@media(min-width:700px){.vm-3d .m3d-explore,.vm-3d .vx-model-tools{grid-template-columns:1fr 1fr}.vm-3d .m3d-lienzo{height:clamp(440px,65dvh,650px)}}
+@media(max-height:500px) and (orientation:landscape){.vm-3d .vm-expanded{display:grid;grid-template-columns:1fr 160px}.vm-3d .vm-expanded .m3d-lienzo{height:calc(100dvh - 12px);max-height:none}.vm-3d .vm-expanded .m3d-ctrl{overflow:auto;max-height:calc(100dvh - 12px)}}

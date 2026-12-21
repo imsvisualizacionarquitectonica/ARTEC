@@ -1,0 +1,78 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#f7f5ef"><meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'wasm-unsafe-eval';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;font-src 'self';connect-src 'self' data: blob:;worker-src 'self' blob:;media-src 'self';object-src 'none';base-uri 'self';form-action 'none';upgrade-insecure-requests"><base href="../vivienda-vallines/"><title>Vallines · Visor 3D móvil</title><link rel="stylesheet" href="css/site.css"><link rel="stylesheet" href="css/experiencia-vallines.css"><link rel="stylesheet" href="../vallines-movil/movil.css"><link rel="stylesheet" href="../vallines-movil/visor-movil.css"></head><body class="vm-3d"><header class="vm-head"><a href="../vallines-movil/">← Inicio móvil</a><a href="../vallines-movil/" class="vm-brand">Vallines</a><a class="vm-full-link" href="../vivienda-vallines/#modelo-3d">Visor original ↗</a></header><main><section id="modelo-3d" class="m3d">
+  <header class="m3d-hd"><h1>Explorar en 3D</h1><p>Gira con un dedo, pellizca para acercar y selecciona una estancia para entrar.</p></header>
+  <details class="m3d-ayuda"><summary>Cómo usar el visor</summary>
+    
+    <ul>
+      <li><b>Girar:</b> arrastra con el ratón o con un dedo.</li>
+      <li><b>Acercar y alejar:</b> rueda del ratón o pellizco con dos dedos.</li>
+      <li><b>Desplazar:</b> arrastra con el botón derecho o con dos dedos.</li>
+      <li><b>Puntos de vista y estancias:</b> los botones de la fila superior colocan la cámara fuera de la casa o a la altura de los ojos en cada estancia; desde ahí puedes mirar a tu alrededor arrastrando.</li>
+      <li><b>Planta interactiva:</b> selecciona una estancia para ver su superficie, ampliarla en axonometría o sección y entrar a una vista 360° del modelo.</li>
+      <li><b>Vista 360°:</b> arrastra para girar la mirada desde un punto fijo. Las vistas se generan desde el 3D, no son fotografías panorámicas.</li>
+      <li><b>Recorridos:</b> pulsa uno para ver la casa en movimiento. Arrastra o pulsa Esc para tomar el control.</li>
+    </ul>
+  </details>
+  <div class="m3d-marco" id="visor3d" data-estado="pendiente"
+       data-modelo="" data-modelo-js="modelo/vallines-casa.js" data-origen="5.4256,-0.3932" data-norte="0" data-escala="1" data-eje-z="no" data-materiales="si" data-aristas="no" data-texto-pendiente="No se ha podido cargar el modelo"
+       >
+    <div class="m3d-lienzo" id="visor3d-lienzo">
+      <div class="m3d-vacio">
+        <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M10 50 L60 18 L110 50 M22 42 V80 H98 V42" /><path d="M10 80 H110" /></svg>
+        <p>Maqueta 3D</p>
+        <p class="c">Cargando el modelo optimizado…</p>
+      </div>
+    </div>
+    <div class="m3d-ctrl" aria-label="Controles del visor 3D">
+      <div class="seg" role="group" aria-label="Punto de vista">
+        <button disabled data-vista="sureste" aria-pressed="true">Sureste</button><button disabled data-vista="suroeste" aria-pressed="false">Suroeste</button><button disabled data-vista="noroeste" aria-pressed="false">Noroeste</button><button disabled data-vista="planta" aria-pressed="false">Planta</button><button disabled data-vista="corte" aria-pressed="false">Planta interactiva</button>
+      </div>
+      <div class="seg" role="group" aria-label="Vistas de estancias">
+        <button disabled data-punto="salon" aria-pressed="false">Salón</button><button disabled data-punto="comedor" aria-pressed="false">Comedor</button><button disabled data-punto="cocina" aria-pressed="false">Cocina</button><button disabled data-punto="oeste" aria-pressed="false">Ala oeste</button><button disabled data-punto="porche" aria-pressed="false">Porche</button><button disabled data-punto="terraza" aria-pressed="false">Terraza este</button>
+      </div>
+      <div class="seg" role="group" aria-label="Recorridos guiados">
+        <button disabled data-recorrido="salon" aria-pressed="false">Salón</button><button disabled data-recorrido="cocina" aria-pressed="false">Cocina</button><button disabled data-recorrido="porche" aria-pressed="false">Porche exterior</button><button disabled data-recorrido="interior" aria-pressed="false">Interior completo</button><button disabled data-recorrido="exterior" aria-pressed="false">Vuelo exterior</button>
+      </div>
+      <button disabled class="m3d-full">Pantalla completa</button><button type="button" class="vm-expand" id="vm-expand">Ampliar visor</button>
+    </div>
+  </div>
+<div class="m3d-panel" id="m3d-panel">
+  <div class="m3d-tools" role="group" aria-label="Herramientas del modelo">
+    <button type="button" data-tool="reset" disabled>Restablecer</button>
+    <button type="button" data-tool="orbit" aria-pressed="false" disabled>Giro automático</button>
+    <button type="button" data-tool="clay" aria-pressed="false" disabled>Maqueta blanca</button>
+    <button type="button" data-tool="walk" aria-pressed="false" disabled>Recorrido libre</button>
+    <button type="button" data-tool="measure" aria-pressed="false" disabled>Medir distancia</button>
+    <button type="button" data-tool="clear" disabled>Limpiar medida</button>
+    <button type="button" data-tool="capture" disabled>Capturar vista</button>
+  </div>
+  <div class="m3d-tools m3d-adjust">
+    <label>Iluminación <select id="m3d-sol" disabled><option value="manana">Mañana</option><option value="mediodia">Mediodía</option><option value="tarde">Tarde</option><option value="noche">Noche</option></select></label>
+    <label>Altura de corte <input id="m3d-corte" type="range" min="0.5" max="4" step="0.1" value="1.5" disabled> <output id="m3d-corte-val">1,5 m</output></label>
+    <label>Campo visual <input type="range" id="m3d-fov" min="25" max="75" value="32" disabled></label>
+  </div>
+  <p id="m3d-status" class="nota" role="status">Cargando herramientas del modelo…</p>
+  <div class="m3d-explore">
+    <div><h3>Explorar espacios</h3><label for="m3d-room">Estancia o zona</label><select id="m3d-room"></select><div id="m3d-room-info" aria-live="polite"></div>
+      <div class="m3d-room-map" id="m3d-room-map"><img src="img/comparativa/cmp-prop.png" alt="Planta de la propuesta · selecciona una estancia" loading="lazy"><svg viewBox="0 0 2190 1170" aria-label="Estancias interactivas de Vallines" role="group"></svg></div>
+      <p class="nota m3d-room-note">Selecciona una estancia en el plano o en el modelo. Los contornos son orientativos y las superficies proceden de los planos de propuesta.</p>
+      <div class="m3d-tools"><button type="button" id="m3d-go" disabled>Ver en 3D</button><button type="button" id="m3d-room-plan" data-abrir="B" data-archivo="261216_vallines_PROPUESTA.pdf" data-pagina="2" data-titulo="Propuesta · Planta baja">Ver plano</button><a class="btn" href="../vallines-movil/#imagenes">Ver renders</a><a class="btn" id="m3d-room-render" hidden target="_blank" rel="noopener">Imagen de la estancia</a></div></div>
+    <div><h3>Comparar antes y después</h3><p class="nota">Plantas y alzados a la misma escala. El modelo interactivo representa únicamente la propuesta.</p><label for="m3d-cmp-view">Vista</label><select id="m3d-cmp-view"><option value="planta">Planta baja</option><option value="sur">Alzado sur</option><option value="este">Alzado este</option></select><div class="m3d-compare"><img id="m3d-before" alt="Estado actual"><img id="m3d-after" alt="Propuesta"></div><div class="m3d-compare-label"><span>Propuesta</span><span>Estado actual</span></div><input id="m3d-cmp" type="range" min="0" max="100" value="50" aria-label="Superponer propuesta y estado actual"></div>
+  </div>
+</div>
+
+  <div class="vx-model-tools">
+    <div><h3>Despiece del modelo</h3><p class="nota">Separa las capas del modelo original para entender su construcción. Es un esquema de las categorías disponibles, no un detalle constructivo.</p>
+      <div class="vx-explode-line"><button type="button" id="vx-explode-start" disabled>Mostrar despiece</button><label for="vx-explode">Separación <input type="range" id="vx-explode" min="0" max="100" value="0" disabled></label><output id="vx-explode-val">0%</output></div>
+      <div class="vx-legend" aria-label="Capas del despiece"><span>Cubierta</span><span>Estructura</span><span>Envolvente</span><span>Instalaciones y mobiliario</span><span>Suelos</span></div>
+    </div>
+    <div><h3>Explora la casa</h3><p class="nota">Visita las seis zonas del modelo en cualquier orden. Completa el recorrido o entra en modo libre.</p>
+      <div class="vx-missions" aria-label="Destinos del recorrido">
+        <button type="button" data-vx-visit="porche" disabled>Porche</button><button type="button" data-vx-visit="salon" disabled>Salón</button><button type="button" data-vx-visit="comedor" disabled>Comedor</button><button type="button" data-vx-visit="cocina" disabled>Cocina</button><button type="button" data-vx-visit="oeste" disabled>Ala oeste</button><button type="button" data-vx-visit="terraza" disabled>Terraza este</button>
+      </div>
+      <div class="vx-progress"><progress value="0" max="6" aria-label="Zonas exploradas"></progress><output id="vx-visit-count" aria-live="polite">0 de 6 zonas</output><button type="button" class="btn" data-vx-reset>Reiniciar</button></div>
+      <div class="vx-walk"><button type="button" id="vx-walk-start" disabled>Recorrido libre</button><div class="vx-dpad" aria-label="Desplazamiento táctil"><button type="button" data-vx-dir="w" aria-label="Avanzar" disabled>↑</button><button type="button" data-vx-dir="a" aria-label="Izquierda" disabled>←</button><button type="button" data-vx-dir="s" aria-label="Retroceder" disabled>↓</button><button type="button" data-vx-dir="d" aria-label="Derecha" disabled>→</button></div></div>
+    </div>
+  </div>
+
+  <p class="m3d-nota">El modelo incluye la envolvente, la estructura, las carpinterías, el mobiliario y parte de las instalaciones. Permite alternar los colores del modelo y una maqueta blanca; no representa acabados definitivos. La teja, el mobiliario y las carpinterías están simplificados para que el modelo cargue con fluidez.</p>
+</section><section class="vm-section"><div class="vm-heading"><h2>Vistas del modelo</h2><p>Si tu teléfono no soporta 3D, puedes consultar estas vistas sin WebGL.</p></div><div class="vm-fallback-grid"><a href="img/modelo-2026-12-16/sureste.webp"><img src="img/modelo-2026-12-16/sureste.webp" alt="Vista sureste" loading="lazy"><span>Vista sureste</span></a><a href="img/modelo-2026-12-16/corte.webp"><img src="img/modelo-2026-12-16/corte.webp" alt="Planta en corte" loading="lazy"><span>Planta en corte</span></a><a href="img/modelo-2026-12-16/salon.webp"><img src="img/modelo-2026-12-16/salon.webp" alt="Salón" loading="lazy"><span>Salón</span></a><a href="img/modelo-2026-12-16/comedor.webp"><img src="img/modelo-2026-12-16/comedor.webp" alt="Comedor" loading="lazy"><span>Comedor</span></a><a href="img/modelo-2026-12-16/cocina.webp"><img src="img/modelo-2026-12-16/cocina.webp" alt="Cocina" loading="lazy"><span>Cocina</span></a><a href="img/modelo-2026-12-16/porche.webp"><img src="img/modelo-2026-12-16/porche.webp" alt="Porche" loading="lazy"><span>Porche</span></a></div><a class="vm-outline" href="../vallines-movil/#comparar">Comparar estado actual y propuesta</a></section></main><div id="visor" hidden></div><div id="lightbox" hidden></div><script src="js/contenido.js" defer></script><script src="js/visor-vallines.js" defer></script><script src="js/estancias-vallines.js" defer></script><script src="../vallines-movil/visor-movil.js" defer></script><script src="js/vendor/visor3d.min.js" defer></script></body></html>
