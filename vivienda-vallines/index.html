@@ -18,6 +18,7 @@
 <link rel="preload" href="fonts/hanken-grotesk-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/experiencia-vallines.css">
 <link rel="stylesheet" href="../comun/volver.css">
 </head>
 <body>
@@ -48,7 +49,7 @@
   <div class="hero-cont">
     <h1>Vivienda Vallines</h1>
     <p>Propuesta de ampliación y reforma de una vivienda de una planta en Caviedes, Valdáliga (Cantabria). Diciembre 2026.</p>
-    <div class="hero-acc"><a href="#imagenes">Ver las imágenes</a><a href="#planos">Consultar los planos</a></div>
+    <div class="hero-acc"><a href="#experiencia">Explorar la vivienda</a><a href="#imagenes">Ver las imágenes</a><a href="#planos">Consultar los planos</a></div>
   </div>
   <p class="hero-nota">Imagen orientativa</p>
 </section>
@@ -70,6 +71,7 @@
       <li><a class="ix-fila" href="#vistazo" data-img="img/reforma/exterior-general-800.webp" data-fit="contain"><span class="ix-n"></span><span class="ix-t">La reforma de un vistazo</span><span class="ix-d">Fases, superficies y opciones</span></a></li>
       <li><a class="ix-fila" href="#comparativa" data-img="img/comparativa/cmp-sur-p.png" data-fit="contain"><span class="ix-n">01</span><span class="ix-t">Antes y después</span><span class="ix-d">Plantas y alzados comparados</span></a></li>
       <li><a class="ix-fila" href="#modelo-3d" data-img="img/modelo-2026-12-16/sureste.webp" data-fit="contain"><span class="ix-n"></span><span class="ix-t">Modelo 3D</span><span class="ix-d">Recorridos por el salón, la cocina y el porche</span></a></li>
+      <li><a class="ix-fila" href="#experiencia" data-img="img/reforma/estar-ambientado.webp"><span class="ix-n"></span><span class="ix-t">Experiencia interactiva</span><span class="ix-d">Historia visual, galerías y exploración</span></a></li>
       <li><a class="ix-fila" href="#proyecto" data-img="img/modelo-2026-12-16/sureste.webp" data-fit="contain"><span class="ix-n">02</span><span class="ix-t">El proyecto</span><span class="ix-d">Objetivos y alcance</span></a></li>
       <li><a class="ix-fila" href="#estado-actual" data-img="img/fotos/exterior-porche-640.webp"><span class="ix-n">03</span><span class="ix-t">Estado actual</span><span class="ix-d">Parcela, construcción y estancias</span></a></li>
       <li><a class="ix-fila" href="#propuesta" data-img="img/reforma/porche-800.webp"><span class="ix-n">04</span><span class="ix-t">Propuesta de reforma</span><span class="ix-d">Estrategia y nueva distribución</span></a>
@@ -226,7 +228,74 @@
     <div><h3>Comparar antes y después</h3><p class="nota">Plantas y alzados a la misma escala. El modelo interactivo representa únicamente la propuesta.</p><label for="m3d-cmp-view">Vista</label><select id="m3d-cmp-view"><option value="planta">Planta baja</option><option value="sur">Alzado sur</option><option value="este">Alzado este</option></select><div class="m3d-compare"><img id="m3d-before" alt="Estado actual"><img id="m3d-after" alt="Propuesta"></div><div class="m3d-compare-label"><span>Propuesta</span><span>Estado actual</span></div><input id="m3d-cmp" type="range" min="0" max="100" value="50" aria-label="Superponer propuesta y estado actual"></div>
   </div>
 </div>
+
+  <div class="vx-model-tools">
+    <div><h3>Despiece del modelo</h3><p class="nota">Separa las capas del modelo original para entender su construcción. Es un esquema de las categorías disponibles, no un detalle constructivo.</p>
+      <div class="vx-explode-line"><button type="button" id="vx-explode-start" disabled>Mostrar despiece</button><label for="vx-explode">Separación <input type="range" id="vx-explode" min="0" max="100" value="0" disabled></label><output id="vx-explode-val">0%</output></div>
+      <div class="vx-legend" aria-label="Capas del despiece"><span>Cubierta</span><span>Estructura</span><span>Envolvente</span><span>Instalaciones y mobiliario</span><span>Suelos</span></div>
+    </div>
+    <div><h3>Explora la casa</h3><p class="nota">Visita las seis zonas del modelo en cualquier orden. Completa el recorrido o entra en modo libre.</p>
+      <div class="vx-missions" aria-label="Destinos del recorrido">
+        <button type="button" data-vx-visit="porche" disabled>Porche</button><button type="button" data-vx-visit="salon" disabled>Salón</button><button type="button" data-vx-visit="comedor" disabled>Comedor</button><button type="button" data-vx-visit="cocina" disabled>Cocina</button><button type="button" data-vx-visit="oeste" disabled>Ala oeste</button><button type="button" data-vx-visit="terraza" disabled>Terraza este</button>
+      </div>
+      <div class="vx-progress"><progress value="0" max="6" aria-label="Zonas exploradas"></progress><output id="vx-visit-count" aria-live="polite">0 de 6 zonas</output><button type="button" class="btn" data-vx-reset>Reiniciar</button></div>
+      <div class="vx-walk"><button type="button" id="vx-walk-start" disabled>Recorrido libre</button><div class="vx-dpad" aria-label="Desplazamiento táctil"><button type="button" data-vx-dir="w" aria-label="Avanzar" disabled>↑</button><button type="button" data-vx-dir="a" aria-label="Izquierda" disabled>←</button><button type="button" data-vx-dir="s" aria-label="Retroceder" disabled>↓</button><button type="button" data-vx-dir="d" aria-label="Derecha" disabled>→</button></div></div>
+    </div>
+  </div>
+
   <p class="m3d-nota">El modelo incluye la envolvente, la estructura, las carpinterías, el mobiliario y parte de las instalaciones. Permite alternar los colores del modelo y una maqueta blanca; no representa acabados definitivos. La teja, el mobiliario y las carpinterías están simplificados para que el modelo cargue con fluidez.</p>
+</section>
+
+
+<!-- EXPERIENCIA INTERACTIVA -->
+<section id="experiencia" class="sec vx">
+  <header class="vx-intro">
+    <h2 class="vx-kinetic">Una casa que se transforma.</h2>
+    <p class="t">Recorre la propuesta desde el jardín hasta el interior y descubre cómo cambia la distribución.</p>
+  </header>
+  <div class="vx-story" aria-label="Historia visual de la reforma">
+    <figure class="vx-story-picture"><img src="img/reforma/exterior-general.webp" alt="Vista general de la propuesta desde el jardín" loading="lazy"><figcaption aria-live="polite">La vivienda desde el jardín</figcaption></figure>
+    <div class="vx-steps">
+      <article data-image="img/reforma/exterior-general.webp" data-caption="La vivienda desde el jardín"><h3>La vivienda se abre al jardín</h3><p>Una ampliación que conserva la escala doméstica y el carácter de la vivienda.</p></article>
+      <article data-image="img/reforma/porche.webp" data-caption="Nuevo porche sur"><h3>Un porche para vivir fuera</h3><p>28,66 m² de espacio exterior cubierto conectan el salón y el jardín.</p></article>
+      <article data-image="img/reforma/estar-ambientado.webp" data-caption="Estar y comedor de la propuesta"><h3>Un estar más amplio</h3><p>El salón comedor y su ampliación suman 37,92 m² útiles en la propuesta.</p></article>
+      <article data-image="img/comparativa/cmp-prop.png" data-caption="Planta de la propuesta"><h3>Más espacio para la vida cotidiana</h3><p>La superficie útil pasa de 92,07 a 135,13 m², con cinco dormitorios y cuatro baños.</p><a class="btn" href="#planos">Consultar planos</a></article>
+    </div>
+  </div>
+  <div class="vx-block">
+    <h3>Espacios en detalle</h3>
+    <div class="vx-accordion" aria-label="Acordeón de imágenes">
+      <button type="button" class="vx-acc active" aria-expanded="true"><img src="img/reforma/exterior-general.webp" alt="" loading="lazy"><span>Jardín</span></button>
+      <button type="button" class="vx-acc" aria-expanded="false"><img src="img/reforma/fachada-entrada.webp" alt="" loading="lazy"><span>Entrada</span></button>
+      <button type="button" class="vx-acc" aria-expanded="false"><img src="img/reforma/porche.webp" alt="" loading="lazy"><span>Porche</span></button>
+      <button type="button" class="vx-acc" aria-expanded="false"><img src="img/reforma/estar-ambientado.webp" alt="" loading="lazy"><span>Salón</span></button>
+    </div>
+  </div>
+  <div class="vx-block">
+    <div class="vx-heading"><h3>Galería espacial</h3><p class="nota">Arrastra, usa las flechas o selecciona una imagen.</p></div>
+    <div class="vx-carousel" tabindex="0" aria-label="Galería curva en tres dimensiones">
+      <div class="vx-carousel-stage">
+        <button type="button" class="vx-card"><img src="img/reforma/exterior-general.webp" alt="Vista desde el jardín" loading="lazy"><span>Jardín</span></button>
+        <button type="button" class="vx-card"><img src="img/reforma/foto-lateral.webp" alt="Fachada lateral" loading="lazy"><span>Fachada lateral</span></button>
+        <button type="button" class="vx-card"><img src="img/reforma/fachada-entrada.webp" alt="Fachada de entrada" loading="lazy"><span>Entrada</span></button>
+        <button type="button" class="vx-card"><img src="img/reforma/foto-porche.webp" alt="Porche y ventanal" loading="lazy"><span>Porche</span></button>
+        <button type="button" class="vx-card"><img src="img/reforma/estar-ambientado.webp" alt="Interior ambientado" loading="lazy"><span>Estar</span></button>
+        <button type="button" class="vx-card"><img src="img/reforma/estar.webp" alt="Interior sin decorar" loading="lazy"><span>Espacio interior</span></button>
+      </div>
+      <div class="vx-controls"><button type="button" data-vx-prev aria-label="Imagen anterior">←</button><output class="vx-count" aria-live="polite">1 / 6</output><button type="button" data-vx-next aria-label="Imagen siguiente">→</button></div>
+    </div>
+  </div>
+  <div class="vx-duo vx-block">
+    <article><h3>La planta en partículas</h3><p class="nota">Mueve el cursor o toca sobre el dibujo. Las partículas reconstruyen la planta de la propuesta.</p>
+      <div class="vx-canvas vx-particles"><img src="img/comparativa/cmp-prop.png" alt="Planta de la propuesta" loading="lazy"><canvas aria-hidden="true"></canvas></div>
+      <button class="btn" type="button" data-vx-particles>Recomponer planta</button>
+    </article>
+    <article><h3>Reflejos del jardín</h3><p class="nota">Toca o desplaza el cursor para crear ondas sobre la imagen. Efecto gráfico, no una lámina de agua proyectada.</p>
+      <div class="vx-canvas vx-water"><img src="img/reforma/exterior-general.webp" alt="Imagen orientativa desde el jardín" loading="lazy"><canvas aria-hidden="true"></canvas></div>
+      <button class="btn" type="button" data-vx-water>Crear una onda</button>
+    </article>
+  </div>
+  <p class="nota">Imágenes orientativas de la propuesta. Las experiencias gráficas no alteran la documentación técnica.</p>
 </section>
 
 <!-- 02 PROYECTO -->
@@ -486,5 +555,6 @@
 <script src="js/vendor/visor3d.min.js" defer></script>
 <script src="js/visor-vallines.js" defer></script>
 <script src="js/estancias-vallines.js" defer></script>
+<script src="js/experiencia-vallines.js" defer></script>
 </body>
 </html>
