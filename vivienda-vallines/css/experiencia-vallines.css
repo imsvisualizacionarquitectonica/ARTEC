@@ -33,14 +33,6 @@
 .vx-controls button,.vx-explode-line button,.vx-missions button,.vx-walk button{border:1px solid #c8c0b5;background:var(--c0,#faf9f6);border-radius:8px;padding:8px 13px;font-size:14px}
 .vx-controls button:hover,.vx-missions button:hover,.vx-walk button:hover{background:#e8e1d7}
 .vx-controls output{font-variant-numeric:tabular-nums}
-.vx-duo{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap,24px)}
-.vx-duo article{min-width:0}
-.vx-canvas{position:relative;overflow:hidden;aspect-ratio:4/3;background:white;border-radius:4px;margin:16px 0;touch-action:pan-y}
-.vx-canvas img{width:100%;height:100%;object-fit:cover}
-.vx-particles img{object-fit:contain}
-.vx-canvas canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
-.vx-canvas.vx-ready canvas{opacity:1}
-.vx-canvas.vx-ready img{opacity:0}
 .vx-model-tools{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap,24px);padding:24px 0;border-top:1px solid var(--linea);margin-top:28px}
 .vx-model-tools .nota{margin-top:0}
 .vx-explode-line,.vx-progress,.vx-walk{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0}
@@ -58,7 +50,7 @@
 .vx-walk button[aria-pressed=true]{background:#ded3c7}
 .hero-img.vx-parallax{will-change:translate;translate:0 var(--vx-shift,0px);scale:1.09}
 @media(max-width:780px){
-.vx-story,.vx-duo,.vx-model-tools{grid-template-columns:1fr}
+.vx-story,.vx-model-tools{grid-template-columns:1fr}
 .vx-story-picture{top:72px;z-index:2}
 .vx-story-picture img{aspect-ratio:16/10}
 .vx-steps article{min-height:42vh;padding:14px 0;justify-content:flex-start}

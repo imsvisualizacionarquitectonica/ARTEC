@@ -23,8 +23,8 @@ let chosen=valid(requested)?requested:valid(stored)?stored:automatic;
 if(requested==='auto')chosen=automatic;
 if(!temporary&&requested==='auto'){try{localStorage.removeItem(prefKey)}catch{}}
 else if(!temporary&&valid(requested)){try{localStorage.setItem(prefKey,requested)}catch{storageOK=false;}}
-const mobileHashes={'#inicio':'#inicio','#indice':'#inicio','#vistazo':'#proyecto','#comparativa':'#comparar','#proyecto':'#proyecto','#estado-actual':'#proyecto','#propuesta':'#proyecto','#variante-porche':'#imagenes','#imagenes':'#imagenes','#planos':'#planos','#superficies':'#espacios','#experiencia':'#imagenes','#ficha':'#proyecto'};
-const desktopHashes={'#inicio':'#inicio','#imagenes':'#imagenes','#comparar':'#comparativa','#espacios':'#superficies','#proyecto':'#proyecto','#planos':'#planos','#modelo-3d':'#modelo-3d'};
+const mobileHashes={'#inicio':'#inicio','#indice':'#inicio','#vistazo':'#proyecto','#comparativa':'#comparar','#proyecto':'#proyecto','#estado-actual':'#proyecto','#propuesta':'#proyecto','#variante-porche':'#imagenes','#imagenes':'#imagenes','#planos':'#planos','#superficies':'#espacios','#experiencia':'#experiencia','#explorar':'#explorar','#ficha':'#proyecto'};
+const desktopHashes={'#experiencia':'#experiencia','#explorar':'#explorar','#inicio':'#inicio','#imagenes':'#imagenes','#comparar':'#comparativa','#espacios':'#superficies','#proyecto':'#proyecto','#planos':'#planos','#modelo-3d':'#modelo-3d'};
 function target(to,source=current){
   const u=new URL(to==='movil'?mobile:desktop);
   u.search=source.search;

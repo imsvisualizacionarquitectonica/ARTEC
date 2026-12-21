@@ -23,27 +23,6 @@ cards.forEach((c,i)=>c.addEventListener('click',e=>{if(dragged){e.preventDefault
 q('[data-vx-prev]').addEventListener('click',()=>showCard(current-1));q('[data-vx-next]').addEventListener('click',()=>showCard(current+1));
 carousel.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();showCard(current+(e.key==='ArrowLeft'?-1:1));}});
 const stage=q('.vx-carousel-stage');stage.addEventListener('pointerdown',e=>{start=e.clientX;dragged=false;});stage.addEventListener('pointerup',e=>{if(start!==null&&Math.abs(e.clientX-start)>35){dragged=true;showCard(current+(e.clientX<start?1:-1));setTimeout(()=>dragged=false,250);}start=null;});stage.addEventListener('pointercancel',()=>start=null);showCard(0);
-function imageReady(img){return img.complete&&img.naturalWidth?Promise.resolve():new Promise((resolve,reject)=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',reject,{once:true});});}
-function onceVisible(el,fn){if(!('IntersectionObserver'in window)){fn();return;}const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){io.disconnect();fn();}},{rootMargin:'100px'});io.observe(el);}
-function raster(box,contain){const canvas=q('canvas',box),img=q('img',box),ctx=canvas.getContext('2d',{alpha:false}),source=document.createElement('canvas'),sctx=source.getContext('2d',{willReadFrequently:true});if(!ctx||!sctx)return null;
-  const w=Math.min(800,Math.max(360,Math.round(box.clientWidth))),h=Math.round(w*.75);canvas.width=source.width=w;canvas.height=source.height=h;const ratio=contain?Math.min(w/img.naturalWidth,h/img.naturalHeight):Math.max(w/img.naturalWidth,h/img.naturalHeight),iw=img.naturalWidth*ratio,ih=img.naturalHeight*ratio;sctx.fillStyle='#fff';sctx.fillRect(0,0,w,h);sctx.drawImage(img,(w-iw)/2,(h-ih)/2,iw,ih);ctx.drawImage(source,0,0);box.classList.add('vx-ready');return {canvas,source,ctx,sctx,w,h};
-}
-function coord(e,box,w,h){const r=box.getBoundingClientRect();return [(e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height];}
-const pbox=q('.vx-particles');
-onceVisible(pbox,async()=>{try{await imageReady(q('img',pbox));if(reduce.matches){q('[data-vx-particles]').disabled=true;return;}const r=raster(pbox,true);if(!r)return;const {ctx,sctx,w,h}=r,px=sctx.getImageData(0,0,w,h).data,pts=[];const step=w>600?4:3;
-for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){const j=(y*w+x)*4;const light=(px[j]+px[j+1]+px[j+2])/3;if(light<235)pts.push({x,y,a:x,b:y,color:'rgb('+px[j]+','+px[j+1]+','+px[j+2]+')'});}
-let mx=-1000,my=-1000,raf=0,frames=0;
-function draw(){raf=0;ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);let moving=false;for(const p of pts){let dx=p.x-mx,dy=p.y-my,d=Math.hypot(dx,dy),force=d<65?(65-d)*.75:0,tx=p.x+(d?dx/d*force:0),ty=p.y+(d?dy/d*force:0);p.a+=(tx-p.a)*.17;p.b+=(ty-p.b)*.17;if(Math.abs(tx-p.a)+Math.abs(ty-p.b)>.4)moving=true;ctx.fillStyle=p.color;ctx.fillRect(p.a,p.b,step*.82,step*.82);}if(moving&&frames++<130)raf=requestAnimationFrame(draw);}
-function wake(){frames=0;if(!raf)raf=requestAnimationFrame(draw);}
-function move(e){[mx,my]=coord(e,pbox,w,h);wake();}pbox.addEventListener('pointermove',move,{passive:true});pbox.addEventListener('pointerdown',move);pbox.addEventListener('pointerleave',()=>{mx=my=-1000;wake();});pbox.addEventListener('pointerup',()=>{mx=my=-1000;wake();});pbox.addEventListener('pointercancel',()=>{mx=my=-1000;wake();});
-q('[data-vx-particles]').addEventListener('click',()=>{mx=my=-1000;pts.forEach(p=>{p.a=p.x+(Math.random()-.5)*w*.45;p.b=p.y+(Math.random()-.5)*h*.45;});wake();});draw();
-}catch(err){pbox.classList.remove('vx-ready');}});
-const wbox=q('.vx-water');
-onceVisible(wbox,async()=>{try{await imageReady(q('img',wbox));if(reduce.matches){q('[data-vx-water]').disabled=true;return;}const r=raster(wbox,false);if(!r)return;const {source,ctx,w,h}=r;let waves=[],raf=0,last=0;
-function ripple(x,y){waves.push({x,y,t:performance.now()});waves=waves.slice(-4);if(!raf)raf=requestAnimationFrame(draw);}
-function draw(t){raf=0;waves=waves.filter(p=>t-p.t<1350);ctx.drawImage(source,0,0);if(!waves.length)return;for(let y=0;y<h;y+=5){for(let x=0;x<w;x+=8){let sx=0,sy=0;for(const p of waves){let dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy),age=t-p.t,radius=age*.20,delta=d-radius,amp=Math.sin(delta*.13)*Math.exp(-delta*delta/1800)*(1-age/1350)*6;if(d>0){sx+=dx/d*amp;sy+=dy/d*amp;}}if(Math.abs(sx)+Math.abs(sy)>.3){const bw=Math.min(8,w-x),bh=Math.min(5,h-y);ctx.drawImage(source,Math.max(0,Math.min(w-bw,x+sx)),Math.max(0,Math.min(h-bh,y+sy)),bw,bh,x,y,bw,bh);}}}raf=requestAnimationFrame(draw);}
-function move(e){const t=performance.now();if(t-last<180)return;last=t;ripple(...coord(e,wbox,w,h));}wbox.addEventListener('pointermove',move,{passive:true});wbox.addEventListener('pointerdown',e=>ripple(...coord(e,wbox,w,h)));q('[data-vx-water]').addEventListener('click',()=>ripple(w*.5,h*.55));
-}catch(err){wbox.classList.remove('vx-ready');}});
 /* Real 3D exploded view: original GLTF layers, restored before any standard viewer action. */
 const marco=q('#visor3d'), panel=q('#m3d-panel'), slider=q('#vx-explode'), value=q('#vx-explode-val'), startBtn=q('#vx-explode-start'), visitBtns=qa('[data-vx-visit]'), walkBtn=q('#vx-walk-start'), dpad=q('.vx-dpad');let api=null, layers=[], visited=new Set(), locked=false;
 const categories={
