@@ -18,6 +18,46 @@ jobs:
       url: ${{ steps.d.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Restaurar pirámides ya generadas
+        id: tile-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: vallines-movil/planos-web
+          key: vallines-tiles-v1-${{ hashFiles('vivienda-vallines/planos-svg/A_*.svg', 'vivienda-vallines/planos-svg/B_261216_vallines_PROPUESTA.p*.svg', 'scripts/build-vallines-planos.py') }}
+      - name: Preparar visor técnico de planos
+        if: steps.tile-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p vallines-movil/planos-web/vendor
+          TMP="$(mktemp -d)"
+          cd "$TMP"
+          npm pack openseadragon@6.1.1 --ignore-scripts --silent
+          tar -xzf openseadragon-6.1.1.tgz
+          cp package/build/openseadragon/openseadragon.min.js "$GITHUB_WORKSPACE/vallines-movil/planos-web/vendor/"
+          cp -r package/build/openseadragon/images "$GITHUB_WORKSPACE/vallines-movil/planos-web/vendor/"
+          if [ -f package/LICENSE.txt ]; then cp package/LICENSE.txt "$GITHUB_WORKSPACE/vallines-movil/planos-web/vendor/"; elif [ -f package/LICENSE ]; then cp package/LICENSE "$GITHUB_WORKSPACE/vallines-movil/planos-web/vendor/"; fi
+      - name: Generar pirámides de planos
+        if: steps.tile-cache.outputs.cache-hit != 'true'
+        id: generate
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends librsvg2-bin python3-pil
+          /usr/bin/python3 scripts/build-vallines-planos.py
+          /usr/bin/python3 -c 'import json; d=json.load(open("vallines-movil/planos-web/manifest.json")); assert len(d["plans"])==29'
+          test -s vallines-movil/planos-web/vendor/openseadragon.min.js
+          echo "complete=true" >> "$GITHUB_OUTPUT"
+      - name: Guardar pirámides completas
+        if: steps.generate.outputs.complete == 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: vallines-movil/planos-web
+          key: ${{ steps.tile-cache.outputs.cache-primary-key }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
