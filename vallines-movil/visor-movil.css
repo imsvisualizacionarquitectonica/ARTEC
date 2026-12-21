@@ -20,3 +20,24 @@
 .vm-fallback-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px}.vm-fallback-grid a{border:1px solid var(--vm-line);border-radius:10px;overflow:hidden;background:var(--vm-card);font-size:13px}.vm-fallback-grid img{width:100%;aspect-ratio:4/3;object-fit:contain}.vm-fallback-grid span{display:block;padding:8px}
 @media(min-width:700px){.vm-3d .m3d-explore,.vm-3d .vx-model-tools{grid-template-columns:1fr 1fr}.vm-3d .m3d-lienzo{height:clamp(440px,65dvh,650px)}}
 @media(max-height:500px) and (orientation:landscape){.vm-3d .vm-expanded{display:grid;grid-template-columns:1fr 160px}.vm-3d .vm-expanded .m3d-lienzo{height:calc(100dvh - 12px);max-height:none}.vm-3d .vm-expanded .m3d-ctrl{overflow:auto;max-height:calc(100dvh - 12px)}}
+
+@media(min-width:700px){
+ .vm-3d{--vm-head:64px}
+ .vm-3d main{max-width:1120px}
+ .vm-3d .m3d{padding:24px var(--vm-pad) 36px}
+ .vm-3d .m3d-lienzo{height:clamp(460px,57dvh,720px)}
+ .vm-3d .m3d-ctrl .seg button{min-height:48px;font-size:14px}
+ .vm-3d .m3d-tools button,.vm-3d .m3d-tools .btn,.vm-3d select{min-height:48px;font-size:14px}
+ .vm-3d .m3d-adjust{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .vm-3d .m3d-adjust label{flex-direction:column;align-items:flex-start}
+ .vm-3d .m3d-adjust input{width:100%;max-width:none}
+ .vm-3d .m3d-panel{padding:20px}
+ .vm-fallback-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+ .vm-3d .vl-room-card{max-width:440px;left:auto;right:12px;bottom:12px}
+}
+@media(min-width:1000px) and (orientation:landscape){
+ .vm-3d .m3d-lienzo{height:clamp(460px,67dvh,760px)}
+ .vm-3d .vm-expanded .m3d-lienzo{max-height:none;min-height:0}
+ .vm-3d .m3d-ctrl{display:flex;flex-wrap:wrap;align-items:center}
+ .vm-3d .m3d-ctrl .seg{flex:1 0 auto;max-width:100%}
+}

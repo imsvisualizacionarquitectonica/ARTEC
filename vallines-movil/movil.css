@@ -28,3 +28,58 @@ h1,h2,h3,p,figure{margin:0}a{color:inherit;text-decoration:none}button,input,sel
 .vm-dialog{border:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:#f9f8f4;color:var(--vm-text);position:fixed;inset:0}.vm-dialog[open]{display:flex;flex-direction:column}.vm-dialog::backdrop{background:#272621}.vm-dialog-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-bottom:1px solid var(--vm-line)}.vm-dialog-top strong{font-weight:500;font-size:14px;text-align:center;line-height:1.15}.vm-dialog-top button{min-width:44px;flex:none}.vm-dialog-top [data-close]{font-size:24px}.vm-dialog-stage{flex:1;overflow:auto;display:block;background:white;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom;padding:8px}.vm-dialog-stage img{width:100%;height:auto;max-width:none;object-fit:contain;margin:0 auto}.vm-dialog-stage img.vm-fit{max-height:100%;width:100%;height:100%;object-fit:contain}.vm-dialog-controls{display:flex;justify-content:center;align-items:center;gap:8px;padding:10px}.vm-dialog-controls button{min-width:44px;font-size:18px;padding:7px 11px}.vm-dialog-controls output{font-size:13px;min-width:44px;text-align:center}.vm-dialog-hd{padding:0 12px 10px;text-align:center}.vm-dialog-hd p{font-size:12px;color:var(--vm-muted);min-height:0}.vm-dialog-hd button{width:100%}
 @media(min-width:750px){.vm-home main{border-left:1px solid var(--vm-line);border-right:1px solid var(--vm-line)}.vm-hero{min-height:540px}.vm-bottom{max-width:720px;margin:auto}.vm-gallery button{flex-basis:70%}.vm-action-grid{grid-template-columns:1fr 1fr}.vm-primary{grid-template-columns:125px 1fr auto}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+/* Tablet: use the screen area rather than stretching a phone-width column. */
+.vm-home{--vm-pad:clamp(16px,4vw,36px)}
+.vm-head{padding-left:max(var(--vm-pad),env(safe-area-inset-left));padding-right:max(var(--vm-pad),env(safe-area-inset-right))}
+.vm-bottom{padding-left:max(4px,env(safe-area-inset-left));padding-right:max(4px,env(safe-area-inset-right))}
+@media (min-width:700px){
+ .vm-home{--vm-nav:76px;--vm-head:64px}
+ .vm-home main,.vm-footer{max-width:1120px}
+ .vm-hero{min-height:clamp(420px,57vh,620px)}
+ .vm-hero-copy{padding:50px var(--vm-pad) 36px}
+ .vm-hero h1{font-size:clamp(60px,10vw,110px)}
+ .vm-hero-copy>p:not(.vm-location){font-size:22px;max-width:380px}
+ .vm-location,.vm-photo-note{font-size:14px}
+ .vm-stats{padding:26px var(--vm-pad);gap:22px}
+ .vm-stats strong{font-size:40px}.vm-stats span{font-size:14px}
+ .vm-section{padding:38px var(--vm-pad)}
+ .vm-action-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .vm-primary{min-height:146px;grid-template-columns:125px 1fr auto}
+ .vm-action:not(.vm-primary){min-height:118px}
+ .vm-action strong{font-size:21px}.vm-action small{font-size:14px}
+ .vm-gallery button{flex-basis:58%}
+ .vm-gallery img{aspect-ratio:16/10}
+ .vm-gallery span{font-size:16px}
+ .vm-tabs button,.vm-outline,.vm-2buttons button{min-height:48px;font-size:15px}
+ .vm-compare{max-height:480px}
+ #plan-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .vm-plan-row{margin-bottom:0;min-height:94px}
+ .vm-plan-row img{width:110px;height:76px}
+ .vm-plan-row span{font-size:15px}
+ .vm-plan-group{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+ .vm-plan-group h3{grid-column:1/-1;margin:0}
+ .vm-bottom{max-width:1120px}
+ .vm-bottom a{font-size:13px;min-height:52px}
+ .vm-bottom span{font-size:27px}
+ .vm-room{padding:18px}
+ .vm-details{padding:0 18px}
+ .vm-details summary{min-height:54px;font-size:18px}
+ .vm-details p,.vm-details a,.vm-details table{font-size:15px}
+ .vm-dialog-top{padding:12px 20px}
+ .vm-dialog-stage{padding:12px}
+ .vm-dialog-controls button{min-width:52px;min-height:52px}
+}
+@media(min-width:1000px){
+ .vm-home main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .vm-home main>section{grid-column:1/-1}
+ .vm-home main>#comparar,.vm-home main>#espacios{grid-column:span 1}
+ .vm-home main>#comparar{border-right:1px solid var(--vm-line)}
+ .vm-action-grid{grid-template-columns:1.35fr 1fr 1fr;align-items:stretch}
+ .vm-primary{grid-column:auto;grid-template-columns:90px 1fr auto;min-height:126px}
+ .vm-primary strong{font-size:20px}
+ .vm-gallery button{flex-basis:48%}
+ .vm-hero{min-height:500px;max-height:64vh}
+ .vm-hero img{object-position:center 55%}
+}
+@media(max-width:359px){.vm-stats{gap:7px}.vm-stats div+div{padding-left:7px}.vm-stats strong{font-size:24px}.vm-stats small{font-size:12px}.vm-primary strong{font-size:19px}}

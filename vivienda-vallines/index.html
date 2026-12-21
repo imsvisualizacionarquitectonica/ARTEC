@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="js/vallines-vista.js" data-layout="ordenador"></script>
 <title>Vivienda en Vallines</title>
 <meta name="description" content="Propuesta de ampliación y reforma de una vivienda unifamiliar en Caviedes (Valdáliga, Cantabria): estado actual, propuesta por fases, modelo 3D, comparativa y planos.">
 <meta property="og:type" content="website">
@@ -18,6 +19,7 @@
 <link rel="preload" href="fonts/hanken-grotesk-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/vallines-vista.css">
 <link rel="stylesheet" href="css/experiencia-vallines.css">
 <link rel="stylesheet" href="../comun/volver.css">
 </head>
@@ -49,7 +51,7 @@
   <div class="hero-cont">
     <h1>Vivienda Vallines</h1>
     <p>Propuesta de ampliación y reforma de una vivienda de una planta en Caviedes, Valdáliga (Cantabria). Diciembre 2026.</p>
-    <div class="hero-acc"><a href="#experiencia">Explorar la vivienda</a><a href="#imagenes">Ver las imágenes</a><a href="#planos">Consultar los planos</a></div>
+    <div class="hero-acc"><a href="#experiencia">Explorar la vivienda</a><a href="#imagenes">Ver las imágenes</a><a href="#planos">Consultar los planos</a><a href="/ARTEC/vallines-movil/?vista=movil" data-vallines-vista="movil">Vista táctil ↗</a></div>
   </div>
   <p class="hero-nota">Imagen orientativa</p>
 </section>
@@ -461,6 +463,7 @@
 <!-- 06 PLANOS -->
 <section id="planos" class="sec sec-gris">
   <header class="cap-hd rv"><p class="n">05</p><h2>Documentación gráfica</h2></header>
+  <div class="vv-plan-link rv"><a class="btn" href="/ARTEC/vallines-movil/planos.html?paquete=B&amp;n=1">Abrir visor técnico de zoom progresivo ↗</a><p class="nota">Consulta los detalles sin cargar el SVG completo.</p></div>
   <div class="tabs rv" role="tablist">
     <button role="tab" aria-selected="true" data-paquete="A">Estado actual <i>21</i></button>
     <button role="tab" aria-selected="false" data-paquete="B">Propuesta <i>8</i></button>
@@ -524,6 +527,7 @@
   <p class="pie-marca">Vivienda Vallines</p>
   <p>Propuesta de ampliación y reforma · Diciembre 2026</p>
   <p>Proyecto reformado, visado en 2021 · Propuesta del 16.12.2026</p>
+  <nav class="vv-switch" aria-label="Versión de visualización"><span>Vista</span><a href="?vista=auto" data-vallines-vista="auto">Automática</a><a href="?vista=ordenador" data-vallines-vista="ordenador">Ordenador</a><a href="/ARTEC/vallines-movil/?vista=movil" data-vallines-vista="movil">Móvil y tablet</a></nav>
   <a class="btn" href="#inicio">Volver arriba</a>
 </footer>
 

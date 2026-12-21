@@ -1,0 +1,8 @@
+/* View selector: available without creating duplicate projects. */
+.vv-switch{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px;line-height:1.35;margin:16px 0;font-size:13px}
+.vv-switch span{color:inherit;opacity:.72;margin-right:4px}
+.vv-switch a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 11px;text-decoration:none;border:1px solid currentColor;border-radius:8px;font-size:13px;letter-spacing:0}
+.vv-switch a[aria-current=true]{background:#5c6550;border-color:#5c6550;color:#fff}
+.vv-plan-link{margin:0 0 20px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.vv-plan-link p{margin:0}
+@media(max-width:440px){.vv-switch{gap:4px}.vv-switch span{width:100%;margin:0 0 2px}.vv-switch a{padding:7px 9px;font-size:12px}}
