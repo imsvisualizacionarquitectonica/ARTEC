@@ -26,19 +26,34 @@
 <script defer src="js/artefactos-vallines.js"></script>
 <link rel="stylesheet" href="css/editorial-vallines.css">
 <script defer src="js/editorial-vallines.js"></script>
+<link rel="stylesheet" href="css/introduccion-vallines.css">
 </head>
 <body>
 
 <a class="saltar" href="#proyecto">Saltar al contenido</a>
 
 <header class="top" id="top">
-  <span class="artec-grupo"><a class="artec-volver" href="../" title="Volver a todos los proyectos">← ARTEC</a><a class="marca" href="#inicio">Vallines</a></span>
+  <span class="artec-grupo"><a class="artec-volver" href="../" title="Volver a todos los proyectos">← ARTEC</a><a class="marca" href="#introduccion-3d">Vallines</a></span>
   <button class="menu-btn" aria-expanded="false" aria-controls="menu"><span>Menú</span></button>
   <nav id="menu" class="menu" aria-label="Secciones"><a href="#vistazo">Reforma</a><a href="#imagenes">Imágenes</a><a href="#comparativa">Comparativa</a><a href="#planos">Planos</a><a href="#modelo-3d">Modelo 3D</a><a href="#superficies">Superficies</a><a href="#experiencia">Experiencias</a></nav>
   <span class="progreso" aria-hidden="true"></span>
 </header>
 
 <main>
+<section id="introduccion-3d" class="s3d-section s3d-pending" data-modelo-js="modelo/vallines-casa.js" aria-labelledby="s3d-title">
+  <div class="s3d-sticky">
+    <header class="s3d-hd"><div><p class="s3d-kicker">Vallines · Reforma y ampliación</p><h2 id="s3d-title">La arquitectura, en movimiento</h2></div><a class="s3d-skip" href="#inicio">Saltar introducción ↓</a></header>
+    <div class="s3d-visual">
+      <img class="s3d-poster" src="img/modelo-2026-12-16/sureste.webp" alt="Maqueta arquitectónica de la vivienda de Vallines" fetchpriority="high" decoding="async">
+      <div class="s3d-stage" aria-hidden="true"></div>
+      <div class="s3d-layer-label" hidden><span>Cubierta</span><span>Estructura superior</span><span>Planta baja</span></div>
+      <p class="s3d-status" role="status">Preparando el modelo 3D…</p>
+    </div>
+    <div class="s3d-foot"><div class="s3d-caption"><strong>Presentación</strong><span>Una vivienda que se abre al jardín.</span></div>
+      <div class="s3d-navigation"><progress class="s3d-progress" value="0" max="1" aria-label="Progreso de la introducción"></progress><p class="s3d-scroll">Desliza para explorar <span aria-hidden="true">↓</span></p></div>
+    </div>
+  </div>
+</section>
 <section id="inicio" class="hero">
   <img class="hero-img" src="img/reforma/porche.webp" srcset="img/reforma/porche-800.webp 800w, img/reforma/porche.webp 1800w" sizes="100vw" alt="Porche de obra con cubierta de teja y el ventanal del estar" fetchpriority="high">
   <div class="hero-cont">
@@ -501,7 +516,8 @@
 <script src="js/https.js"></script>
 <script src="js/contenido.js"></script>
 <script src="js/app.js"></script>
-<script src="js/vendor/visor3d.min.js" defer></script>
+<script src="js/vendor/visor3d.min.js?v=scroll3d-1" defer></script>
+<script src="js/introduccion-vallines.js" defer></script>
 <script src="js/visor-vallines.js" defer></script>
 <script src="js/estancias-vallines.js" defer></script>
 <script src="js/experiencia-vallines.js" defer></script>
