@@ -1,0 +1,62 @@
+/* Vallines · editorial hierarchy and architectural plates. */
+:root{--vl-paper:#f7f6f2;--vl-ink:#26251f;--vl-muted:#625f56;--vl-line:#dedbd2;--vl-accent:#797d65}
+body:not(.vm-home) main>.sec{padding-top:clamp(48px,6.6vw,92px);padding-bottom:clamp(48px,6.6vw,92px)}
+body:not(.vm-home) main>.m3d{padding-top:clamp(48px,6.6vw,92px);padding-bottom:clamp(48px,6.6vw,92px)}
+body:not(.vm-home) .cap-abre{padding-top:clamp(42px,5.4vw,82px);padding-bottom:30px}
+body:not(.vm-home) .sec-sin{padding-top:32px;padding-bottom:56px}
+body:not(.vm-home) .cap-hd{display:block;margin-bottom:clamp(20px,3vw,34px)}
+body:not(.vm-home) main h2:not(.vx-kinetic){font-size:clamp(28px,4.2vw,56px);line-height:1.08;letter-spacing:-.035em;font-weight:450}
+body:not(.vm-home) .cap-acordeon>summary h2{font-size:clamp(23px,3vw,36px);font-weight:450}
+body:not(.vm-home) main h3.sub-hd{font-size:clamp(23px,2.6vw,34px);line-height:1.2;font-weight:500;letter-spacing:-.018em;padding-left:0;border-left:0;margin:clamp(32px,5vw,64px) 0 18px}
+body:not(.vm-home) .entrada{font-size:clamp(17px,1.55vw,21px);line-height:1.6;font-weight:400;max-width:60ch}
+body:not(.vm-home) .nota,body:not(.vm-home) figcaption{font-size:13px;line-height:1.5;color:var(--vl-muted)}
+body:not(.vm-home) main>#proyecto{padding-top:22px;padding-bottom:10px}
+body:not(.vm-home) #estado-actual{padding:0 var(--pad)}
+body:not(.vm-home) #estado-actual .sec{padding-inline:0}
+body:not(.vm-home) .cap-acordeon>summary{padding:18px 0}
+body:not(.vm-home) .vl-short-index{padding-block:20px!important}
+.vl-short-index nav{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;padding:10px 0;border-bottom:1px solid var(--vl-line)}
+.vl-short-index a{color:var(--vl-muted);font-size:14px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+.vl-short-index a:hover,.vl-short-index a:focus-visible{color:var(--vl-ink);text-decoration:underline;text-underline-offset:5px}
+.vl-section-head{margin-bottom:clamp(20px,3vw,38px)}
+.vl-section-head h2{margin:0 0 8px;line-height:1.1;letter-spacing:-.035em;font-weight:450}
+.vl-section-head p{margin:0;max-width:65ch;color:var(--vl-muted);font-size:clamp(14px,1.3vw,17px);line-height:1.55}
+.vl-editorial-plans{background:var(--vl-paper)!important}
+.vl-atlas{color:var(--vl-ink)}
+.vl-atlas-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.vl-atlas-head p{margin:0;max-width:62ch;font-size:14px;line-height:1.55;color:var(--vl-muted)}
+.vl-ink-control{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:13px;color:var(--vl-muted);cursor:pointer}
+.vl-ink-control input{accent-color:var(--vl-accent);width:18px;height:18px}
+.vl-atlas-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.2vw,24px);margin-bottom:clamp(16px,2.5vw,30px)}
+.vl-plate{margin:0;min-width:0;background:#fff;border:1px solid var(--vl-line);border-radius:8px;overflow:hidden}
+.vl-plate-image{display:flex;justify-content:center;align-items:center;background:white;padding:clamp(6px,1.4vw,18px);aspect-ratio:2190/1170;overflow:hidden;text-decoration:none;cursor:zoom-in}
+.vl-plate-image img{display:block;width:100%;height:100%;object-fit:contain;max-width:100%;max-height:100%;background:#fff;mix-blend-mode:normal;transform:none!important}
+.vl-atlas:has(.vl-ink-control input:checked) .vl-plate-image img{filter:grayscale(1) contrast(1.055)}
+.vl-elevations .vl-plate-image{aspect-ratio:2.6}
+.vl-plate figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border-top:1px solid #eeece7;background:#fff;position:static;color:var(--vl-ink)}
+.vl-plate figcaption h3{margin:0 0 3px!important;font-size:clamp(15px,1.45vw,22px)!important;font-weight:500!important;letter-spacing:-.02em;color:var(--vl-ink)!important}
+.vl-plate figcaption span{display:block;font-size:12px;line-height:1.35;color:var(--vl-muted)}
+.vl-plate figcaption a{color:var(--vl-ink);font-size:13px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+.vl-plate figcaption a:hover{text-decoration:underline;text-underline-offset:4px}
+.vl-atlas-note{font-size:12px;line-height:1.5;color:var(--vl-muted);margin:14px 0 24px}
+.vl-archive{margin-top:22px;border-top:1px solid var(--vl-line);border-bottom:1px solid var(--vl-line);scroll-margin-top:90px}
+.vl-archive>summary{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:15px 0;min-height:48px;cursor:pointer;list-style:none;color:var(--vl-ink);font-size:15px;font-weight:500}
+.vl-archive>summary::-webkit-details-marker{display:none}.vl-archive>summary::after{content:'+';font-size:22px;margin-left:auto;font-weight:400;color:var(--vl-muted)}.vl-archive[open]>summary::after{content:'−'}
+.vl-archive>summary span{font-size:12px;font-weight:400;color:var(--vl-muted)}
+.vl-archive[open]>summary{margin-bottom:14px}.vl-archive[open]{padding-bottom:16px}
+.vl-gallery .serie{margin-top:32px}.vl-gallery .serie-cab{margin-bottom:14px}.vl-gallery .serie-cab h3{margin:0 0 6px;font-size:clamp(20px,2vw,29px);font-weight:500}.vl-gallery .serie-cab .c{font-size:13px}
+.vl-gallery .s-completa,.vl-gallery .s-fila{width:100%;margin-left:0;height:auto}
+.vl-gallery .s-fila.vl-render-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.vl-gallery .s-fila.vl-render-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vl-gallery .foto{height:auto;min-width:0;background:#fff}
+.vl-gallery .foto::after{display:none!important}.vl-gallery .foto .g-item{height:auto}
+.vl-gallery .foto img{width:100%;height:auto;object-fit:contain;max-height:680px;background:#fff}
+.vl-gallery .foto figcaption{position:static;inset:auto;letter-spacing:0;text-transform:none;text-shadow:none;color:var(--vl-muted);font-size:13px;padding:9px 0;background:var(--c1,#fff);pointer-events:auto}
+.vl-extras .va-zone{padding:0 0 15px}.vl-extras .va-card summary{font-size:16px;min-height:48px}
+.vl-stories .vx-intro{margin:24px 0 36px}.vl-stories .vx-block{margin-top:38px}
+.vm-home .vl-plate-image{padding:6px}.vm-home .vl-section-head h2{font-size:clamp(24px,4vw,38px)}.vm-home .vl-atlas-note{margin-bottom:14px}.vm-home .vl-archive>summary{font-size:14px}
+.vm-home main>#comparar,.vm-home main>#espacios{grid-column:1/-1;border-right:none}
+@media(max-width:700px){.vl-atlas-pair{grid-template-columns:1fr;gap:13px}.vl-atlas-head{gap:4px}.vl-plate-image{aspect-ratio:2190/1170}.vl-plate figcaption{padding:10px}.vl-elevations .vl-plate-image{aspect-ratio:2.6}.vl-gallery .s-fila.vl-render-grid,.vl-gallery .s-fila.vl-render-two{grid-template-columns:1fr}.vl-short-index nav{gap:0 18px}.vl-archive>summary span{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.vl-gallery .foto img{transition:none!important}}
+
+#vistazo .pl-real,#propuesta .esquema .pl-real,#estado-actual .plano img{display:block;width:100%;height:auto;object-fit:contain;background:#fff;filter:grayscale(1) contrast(1.035)}

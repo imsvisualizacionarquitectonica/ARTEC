@@ -1,0 +1,2 @@
+/* Keep the technical archive closed unless explicitly linked. */
+(()=>{'use strict';function openLinked(){const id=location.hash.slice(1);const target=document.getElementById(id);if(!target)return;const d=target.matches('details')?target:target.closest('details');if(d&&!d.open){d.open=true;requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));}}addEventListener('hashchange',openLinked);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',openLinked,{once:true});else openLinked();})();

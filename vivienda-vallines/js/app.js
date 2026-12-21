@@ -93,20 +93,19 @@ const iniciarCarruseles = () => $$('.carrusel').forEach(c => {
 });
 const foto = (k, i, cls) => {
   const it = listas[k][i];
-  return `<figure class="foto ${cls}"><button class="g-item" data-lista="${k}" data-i="${i}" aria-label="Ampliar: ${esc(it.titulo)}"><img src="${esc(it.src)}" alt="${esc(it.titulo)}" loading="lazy"></button><figcaption><span>${String(i + 1).padStart(2, '0')} —</span>${esc(it.titulo)}</figcaption></figure>`;
+  return `<figure class="foto ${cls}"><button class="g-item" data-lista="${k}" data-i="${i}" aria-label="Ampliar: ${esc(it.titulo)}"><img src="${esc(it.src)}" alt="${esc(it.titulo)}" loading="lazy"></button><figcaption>${esc(it.titulo)}</figcaption></figure>`;
 };
-const serie = k => {   // primera imagen a sangre, después filas de dos; si sobra una, también a sangre
-  const n = listas[k].length; let h = foto(k, 0, 's-completa'), i = 1;
-  for (; i + 1 < n; i += 2) h += `<div class="s-fila">${foto(k, i, '')}${foto(k, i + 1, '')}</div>`;
-  if (i < n) h += foto(k, i, 's-completa');
-  return h;
+const serie = k => {
+  const n = listas[k].length;
+  if (n <= 2) return '<div class="s-fila vl-render-grid vl-render-two">'+listas[k].map((_,i)=>foto(k,i,'')).join('')+'</div>';
+  return foto(k,0,'s-completa')+'<div class="s-fila vl-render-grid">'+listas[k].slice(1).map((_,i)=>foto(k,i+1,'')).join('')+'</div>';
 };
 listas.actual = C.galeria_actual;
 $('#galeria-actual').outerHTML = `<div class="s-tres rv" id="galeria-actual">${C.galeria_actual.map((_, i) => foto('actual', i, '')).join('')}</div>`;
 listas.variante = C.variante;
 $('#modelo').innerHTML = C.modelo.map(g => {
   listas[g.id] = g.imagenes;
-  return `<div class="serie" id="serie-${g.id}"><div class="serie-cab rv"><h4>${esc(g.titulo)}</h4><p class="c">${esc(g.nota)}</p></div>${serie(g.id)}</div>`;
+  return `<div class="serie" id="serie-${g.id}"><div class="serie-cab rv"><h3>${esc(g.titulo)}</h3><p class="c">${esc(g.nota)}</p></div>${serie(g.id)}</div>`;
 }).join('');
 
 const lb = $('#lightbox'); let lbLista = null, lbI = 0, lbVolver = null;
