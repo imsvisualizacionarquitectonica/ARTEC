@@ -5,11 +5,11 @@ const sticky=section.querySelector('.s3d-sticky'),stage=section.querySelector('.
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'),mobile=document.body.classList.contains('vm-home'),weak=(navigator.deviceMemory&&navigator.deviceMemory<=2)||navigator.connection?.saveData,low=mobile||matchMedia('(pointer:coarse)').matches||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<5);
 let engine=null,loading=false,failed=false,visible=false,near=false,raf=0,releaseTimer=0,epoch=0;
 function fallback(message){
- failed=true;epoch++;clearTimeout(releaseTimer);if(raf)cancelAnimationFrame(raf);raf=0;engine?.dispose();engine=null;section.classList.remove('s3d-pending','s3d-live');section.classList.add('s3d-static');status.textContent=message||'Vista del modelo arquitectónico';caption.querySelector('strong').textContent='Maqueta arquitectónica';
+ failed=true;epoch++;clearTimeout(releaseTimer);if(raf)cancelAnimationFrame(raf);raf=0;engine?.dispose();engine=null;section.classList.remove('s3d-pending','s3d-live');section.classList.add('s3d-static');status.textContent=message||'Vista del modelo arquitectónico';caption.querySelector('strong').textContent='Maqueta blanca';
 }
 if(reduced.matches||weak||!window.WebGL2RenderingContext||!window.VallinesIntroEngine){fallback(reduced.matches?'Movimiento reducido · vista estática':'Vista estática del modelo');return}
 function p(){const r=section.getBoundingClientRect(),top=parseFloat(getComputedStyle(sticky).top)||0;return Math.max(0,Math.min(1,(top-r.top)/Math.max(1,r.height-sticky.offsetHeight)))}
-function request(){if(raf||!visible||!engine||document.hidden||failed)return;raf=requestAnimationFrame(()=>{raf=0;if(!visible||!engine||document.hidden||failed)return;const value=p();try{engine.draw(value)}catch(e){fallback('Vista estática · WebGL no disponible');console.warn('Vallines intro',e);return}progress.value=value;})}
+function request(){if(raf||!visible||!engine||document.hidden||failed)return;raf=requestAnimationFrame(()=>{raf=0;if(!visible||!engine||document.hidden||failed)return;const value=p();try{engine.draw(value)}catch(e){fallback('Vista estática · WebGL no disponible');console.warn('Vallines intro',e);return}progress.value=value;const reveal=Math.min(1,value*3);section.style.setProperty('--s3d-title-opacity',String(1-.48*reveal));section.style.setProperty('--s3d-title-shift',(-12*reveal)+'px');})}
 async function load(){
  if(engine||loading||failed||!near)return;loading=true;const id=++epoch;
  try{const instance=await window.VallinesIntroEngine.create({source:section.dataset.modeloJs,container:stage,low,onContextLost:()=>fallback('Vista estática · 3D no disponible')});
